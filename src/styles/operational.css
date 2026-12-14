@@ -1,0 +1,373 @@
+.booking-filters {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.3fr) repeat(5, minmax(130px, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 16px 0;
+}
+
+.filter-field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--gz-muted);
+  font-size: 11px;
+}
+
+.filter-field input,
+.filter-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 37px;
+  padding: 7px 9px;
+  border: 1px solid #cbd5cd;
+  border-radius: 5px;
+  color: var(--gz-ink);
+  background: var(--gz-paper);
+  font-size: 12px;
+}
+
+.filter-field input::placeholder {
+  color: #64736d;
+  opacity: 1;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin: 16px 0 19px;
+}
+
+.metric-card {
+  display: grid;
+  min-height: 88px;
+  align-content: center;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--gz-line);
+  border-radius: 6px;
+  background: var(--gz-paper);
+}
+
+.metric-label,
+.metric-note {
+  color: var(--gz-muted);
+  font-size: 11px;
+}
+
+.metric-value {
+  color: var(--gz-ink);
+  font-size: 21px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.operational-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(235px, .9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.booking-list-section,
+.transactions-section {
+  min-width: 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: var(--gz-ink);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.section-heading p {
+  margin: 3px 0 0;
+  color: var(--gz-muted);
+  font-size: 11px;
+}
+
+.section-meta {
+  color: var(--gz-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--gz-line);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.booking-table {
+  min-width: 720px;
+}
+
+.transaction-table {
+  min-width: 590px;
+}
+
+.data-table th {
+  padding: 9px 8px;
+  color: var(--gz-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--gz-line);
+  color: var(--gz-ink);
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.data-table tbody tr.selected-row {
+  background: #e8ede4;
+}
+
+.booking-select {
+  display: block;
+  padding: 0;
+  border: 0;
+  color: #315b4a;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.booking-select:hover {
+  text-decoration: underline;
+}
+
+.table-secondary {
+  display: block;
+  margin-top: 3px;
+  color: var(--gz-muted);
+  font-size: 11px;
+}
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gz-green);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-label::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.status-unpaid,
+.status-pending {
+  color: #596962;
+}
+
+.status-expired,
+.status-failed,
+.status-cancelled {
+  color: var(--gz-danger-ink);
+}
+
+.empty-state,
+.empty-detail {
+  padding: 16px;
+  border: 1px solid var(--gz-line);
+  border-radius: 6px;
+  color: var(--gz-muted);
+  background: var(--gz-paper);
+  font-size: 12px;
+}
+
+.empty-state strong {
+  color: var(--gz-ink);
+}
+
+.empty-state p,
+.empty-detail p {
+  margin: 5px 0 0;
+}
+
+.booking-detail {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--gz-line);
+  border-radius: 6px;
+  background: var(--gz-paper);
+}
+
+.detail-eyebrow {
+  margin: 0 0 7px;
+  color: var(--gz-muted);
+  font-size: 11px;
+}
+
+.booking-detail h2 {
+  margin: 0;
+  color: var(--gz-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.detail-payment {
+  margin: 8px 0 13px;
+  padding: 8px 9px;
+  border-left: 2px solid var(--gz-green);
+  color: #33483d;
+  background: #e6eadf;
+  font-size: 11px;
+}
+
+.detail-expired,
+.detail-failed,
+.detail-cancelled {
+  border-left-color: var(--gz-coral);
+  color: var(--gz-danger-ink);
+  background: #f7e9e5;
+}
+
+.detail-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.detail-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e8ece5;
+  font-size: 11px;
+}
+
+.detail-list dt {
+  color: var(--gz-muted);
+}
+
+.detail-list dd {
+  max-width: 62%;
+  margin: 0;
+  color: var(--gz-ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.booking-history {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gz-line);
+}
+
+.booking-history h3 {
+  margin: 0 0 7px;
+  color: var(--gz-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.booking-history ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-history li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 11px;
+}
+
+.booking-history time {
+  color: var(--gz-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-history li span {
+  color: var(--gz-ink);
+}
+
+.transactions-section {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #cbd4cd;
+}
+
+.table-empty {
+  color: var(--gz-muted) !important;
+  text-align: center;
+}
+
+.table-footnote {
+  margin: 7px 0 0;
+  color: var(--gz-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .booking-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .operational-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-detail {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .booking-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-search {
+    grid-column: 1 / -1;
+  }
+
+  .metric-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .metric-card {
+    min-height: 72px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+}
