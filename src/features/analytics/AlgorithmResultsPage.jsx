@@ -531,7 +531,7 @@ function SegmentsTab({ options, modelResults, source }) {
       {data && (
         <>
           <div className="metric-grid summary-grid algo-metrics">
-            <MetricCard icon="calendar" label="Total pelanggan" note="pernah booking selesai" size="large" value={formatNumber(data.total_customers)} />
+            <MetricCard icon="calendar" label="Total pelanggan" note="pernah booking lunas" size="large" value={formatNumber(data.total_customers)} />
             <MetricCard icon="today" label="Jumlah segmen" note="kelompok pelanggan" size="large" value={formatNumber(data.total_segments)} />
             <MetricCard icon="cash" label="Pelanggan setia" note="segmen Premium Loyal" size="large" value={formatNumber(data.loyal_customers)} />
             <MetricCard icon="wallet" label="Rata-rata belanja" note="per booking" size="large" value={money(data.avg_spend_per_booking)} />
@@ -547,7 +547,7 @@ function SegmentsTab({ options, modelResults, source }) {
                   <ScatterChart label="Peta pelanggan per segmen" points={data.behavior_points} />
                 </Section>
               </div>
-              <Section id="algo-segment-profile-title" meta="Hasil KMeans pada booking selesai" title="Profil tiap segmen & rekomendasi tindakan">
+              <Section id="algo-segment-profile-title" meta="Hasil K-Medoids pada booking lunas" title="Profil tiap segmen & rekomendasi tindakan">
                 <SegmentCards profiles={data.profiles} />
                 <SimpleTable columns={PROFILE_COLUMNS} rows={data.profiles} />
               </Section>
@@ -559,7 +559,7 @@ function SegmentsTab({ options, modelResults, source }) {
             </>
           ) : (
             <Section id="algo-segment-empty-title" title="Segmen pelanggan">
-              <EmptyNote>Belum ada booking berstatus selesai (completed) di database, jadi belum ada pelanggan yang bisa dikelompokkan.</EmptyNote>
+              <EmptyNote>Belum ada booking yang lunas di database, jadi belum ada pelanggan yang bisa dikelompokkan.</EmptyNote>
             </Section>
           )}
         </>
@@ -588,7 +588,37 @@ function SegmentsTab({ options, modelResults, source }) {
 
 // ---------- Ringkasan operasional ----------
 
+const REPORT_PERIODS = [
+  { value: "all", label: "Semua periode" },
+  { value: "day", label: "Harian" },
+  { value: "month", label: "Bulanan" },
+  { value: "year", label: "Tahunan" },
+];
+
+function lastDayOfMonth(month) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return `${month}-${String(new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()).padStart(2, "0")}`;
+}
+
+// Turns the report period picker into the date_from/date_to the API expects.
+function reportRange(period, day, month, year) {
+  if (period === "day" && day) return { date_from: day, date_to: day };
+  if (period === "month" && month) return { date_from: `${month}-01`, date_to: lastDayOfMonth(month) };
+  if (period === "year" && year) return { date_from: `${year}-01-01`, date_to: `${year}-12-31` };
+  return {};
+}
+
 function SummaryTab({ options, source }) {
+  // Daily/monthly/yearly reports open on today (WIB); the year list covers the data and this year.
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" });
+  const thisYear = Number(today.slice(0, 4));
+  const firstYear = Math.min(Number((options.period?.date_from || today).slice(0, 4)), thisYear);
+  const lastYear = Math.max(Number((options.period?.date_to || today).slice(0, 4)), thisYear);
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => String(lastYear - index));
+  const [reportPeriod, setReportPeriod] = useState("all");
+  const [reportDay, setReportDay] = useState(today);
+  const [reportMonth, setReportMonth] = useState(today.slice(0, 7));
+  const [reportYear, setReportYear] = useState(String(thisYear));
   const outlets = useMemo(() => [...new Map((options.capacity || []).map((row) => [row.outlet_id, row.outlet_name]))], [options]);
   const [outletId, setOutletId] = useState("");
   const equipmentOptions = useMemo(
@@ -597,7 +627,12 @@ function SummaryTab({ options, source }) {
   );
   const [equipmentType, setEquipmentType] = useState("");
   const currentEquipment = equipmentOptions.includes(equipmentType) ? equipmentType : "";
-  const { data, error, loading, reload } = useAnalyst("/summary", { outlet_id: outletId, equipment_type: currentEquipment, source });
+  const { data, error, loading, reload } = useAnalyst("/summary", {
+    outlet_id: outletId,
+    equipment_type: currentEquipment,
+    source,
+    ...reportRange(reportPeriod, reportDay, reportMonth, reportYear),
+  });
   const hasData = data && data.completed_bookings > 0;
 
   const charts = useMemo(() => {
@@ -645,6 +680,32 @@ function SummaryTab({ options, source }) {
             {equipmentOptions.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
+        <label className="filter-field">
+          <span className="filter-label">Laporan</span>
+          <select onChange={(event) => setReportPeriod(event.target.value)} value={reportPeriod}>
+            {REPORT_PERIODS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </label>
+        {reportPeriod === "day" && (
+          <label className="filter-field">
+            <span className="filter-label">Tanggal</span>
+            <input onChange={(event) => setReportDay(event.target.value)} required type="date" value={reportDay} />
+          </label>
+        )}
+        {reportPeriod === "month" && (
+          <label className="filter-field">
+            <span className="filter-label">Bulan</span>
+            <input onChange={(event) => setReportMonth(event.target.value)} required type="month" value={reportMonth} />
+          </label>
+        )}
+        {reportPeriod === "year" && (
+          <label className="filter-field">
+            <span className="filter-label">Tahun</span>
+            <select onChange={(event) => setReportYear(event.target.value)} value={reportYear}>
+              {years.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+        )}
       </div>
 
       <DataState error={error} loading={loading && !data} onRetry={reload} />
@@ -653,15 +714,24 @@ function SummaryTab({ options, source }) {
       {data && (
         <>
           <div className="metric-grid summary-grid algo-metrics">
-            <MetricCard icon="calendar" label="Total booking" note="booking selesai" size="large" value={formatNumber(data.completed_bookings)} />
-            <MetricCard icon="wallet" label="Total pendapatan" note="dari booking selesai" size="large" value={moneyShort(data.recorded_revenue_rp)} />
+            <MetricCard icon="calendar" label="Total booking" note="booking lunas" size="large" value={formatNumber(data.completed_bookings)} />
+            <MetricCard
+              icon="check"
+              label="Sudah selesai"
+              note={data.completed_bookings
+                ? `${decimal((100 * (data.finished_bookings ?? data.completed_bookings)) / data.completed_bookings, 1)}% · ${formatNumber(data.completed_bookings - (data.finished_bookings ?? data.completed_bookings))} belum dimainkan`
+                : "booking completed"}
+              size="large"
+              value={formatNumber(data.finished_bookings ?? data.completed_bookings)}
+            />
+            <MetricCard icon="wallet" label="Total pendapatan" note="dari booking lunas" size="large" value={moneyShort(data.recorded_revenue_rp)} />
             <MetricCard icon="today" label="Booking per hari" note={charts ? `dari ${formatNumber(charts.days)} hari` : "–"} size="large" value={charts ? decimal(data.completed_bookings / charts.days, 0) : "0"} />
             <MetricCard icon="cash" label="Alat terpopuler" note={data.top_equipment ? `${formatNumber(data.top_equipment.total_bookings)} booking` : undefined} size="large" value={<span className="algo-metric-text">{data.top_equipment?.equipment_type || "–"}</span>} />
           </div>
 
           {!hasData ? (
             <Section id="algo-summary-empty-title" meta={`${data.date_from} s.d. ${data.date_to}`} title="Rincian">
-              <EmptyNote>Belum ada booking berstatus selesai (completed) di database pada periode ini.</EmptyNote>
+              <EmptyNote>Belum ada booking yang lunas di database pada periode ini.</EmptyNote>
             </Section>
           ) : (
             <>
@@ -670,13 +740,15 @@ function SummaryTab({ options, source }) {
                   <GroupedBars categories={charts.revenue.categories} format={moneyShort} label="Pendapatan per jenis alat" series={charts.revenue.series} />
                 </Section>
                 <Section id="algo-trend-title" meta={charts.droppedMonths ? "Jumlah booking · bulan terakhir belum lengkap tidak ditampilkan" : "Jumlah booking"} title="Tren booking per bulan">
-                  <LineChart label="Tren booking per bulan" points={charts.trend.points} series={charts.trend.series} />
+                  {charts.trend.points.length > 1
+                    ? <LineChart label="Tren booking per bulan" points={charts.trend.points} series={charts.trend.series} />
+                    : <EmptyNote>Tren per bulan butuh periode lebih dari satu bulan penuh. Pilih laporan Tahunan atau Semua periode.</EmptyNote>}
                 </Section>
               </div>
               <Section id="algo-busy-title" meta="Jumlah booking per jam mulai" title="Jam paling ramai">
                 <GroupedBars categories={charts.busy.categories} format={formatNumber} height={240} label="Jam paling ramai" series={charts.busy.series} />
               </Section>
-              <p className="algo-text algo-muted">Hanya menghitung booking berstatus selesai (completed), periode {data.date_from} s.d. {data.date_to}.</p>
+              <p className="algo-text algo-muted">Menghitung booking yang sudah lunas (sudah dibayar maupun sudah dimainkan), periode {data.date_from} s.d. {data.date_to}.</p>
             </>
           )}
         </>
