@@ -1,4 +1,4 @@
-import SimulationNotice from "../../components/common/SimulationNotice.jsx";
+import SimulationNotice from "../../src/components/common/SimulationNotice.jsx";
 import ActivityPatterns from "./components/ActivityPatterns.jsx";
 import CustomerSegments from "./components/CustomerSegments.jsx";
 import MonthlyTrend from "./components/MonthlyTrend.jsx";

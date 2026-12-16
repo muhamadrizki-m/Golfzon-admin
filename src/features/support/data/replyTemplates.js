@@ -74,8 +74,8 @@ export const REPLY_TEMPLATES = [
   {
     id: "pengembalian-dana",
     category: "pembayaran",
-    title: "Pengembalian dana diproses",
-    text: "Pengajuan pengembalian dana untuk booking [kode booking] sudah kami terima dan sedang diproses. Dana akan dikembalikan ke metode pembayaran semula dalam [jumlah] hari kerja.",
+    title: "Pembatalan tanpa pengembalian dana",
+    text: "Booking [kode booking] dapat dibatalkan sebelum jam bermain selama belum check-in. Jika pembayaran sudah berhasil, dana tidak dikembalikan.",
   },
   {
     id: "jam-operasional",

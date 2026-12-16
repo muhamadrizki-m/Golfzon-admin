@@ -1,0 +1,607 @@
+/*
+  Shared look for every admin page, matching Analitik > Ringkasan:
+  white rounded cards with a soft shadow, tinted square icons, 40px inputs,
+  segmented status tabs and soft status badges. Loaded last so it wins over
+  the older per-feature styles without touching their markup.
+*/
+:root {
+  --rf-ink: #1c2434;
+  --rf-text: #5b6475;
+  --rf-muted: #8a93a3;
+  --rf-line: #dfe3ea;
+  --rf-line-soft: #eef1f5;
+  --rf-track: #f1f3f7;
+  --rf-radius: 14px;
+  --rf-radius-sm: 10px;
+  --rf-shadow: 0 1px 2px rgb(28 36 52 / 5%), 0 6px 18px rgb(28 36 52 / 5%);
+  --rf-green: #2fbf71;
+  --list-row-alt: #fafbfc;
+}
+
+/* ---------- Page header ---------- */
+.list-page-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.algo-page-description {
+  color: var(--rf-text);
+}
+
+/* ---------- Cards and panels ---------- */
+.metric-card,
+.list-section--card,
+.algo-filters {
+  border: 0;
+  border-radius: var(--rf-radius);
+  background: #fff;
+  box-shadow: var(--rf-shadow);
+}
+
+.list-section--card {
+  padding: 18px 20px 10px;
+}
+
+.list-section-heading h2 {
+  color: var(--rf-ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.list-section-heading span {
+  color: var(--rf-muted);
+  font-size: 12.5px;
+}
+
+/* ---------- Metric cards: icon + label on top, big value below ---------- */
+.metric-grid.summary-grid {
+  gap: 16px;
+}
+
+.metric-card {
+  min-height: 0;
+  padding: 18px 20px;
+}
+
+.metric-card--icon {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 0;
+}
+
+.metric-card--icon .metric-body {
+  display: contents;
+}
+
+.metric-card--icon .metric-label {
+  grid-column: 2;
+}
+
+.metric-card--icon .metric-line,
+.metric-card--icon .metric-note {
+  grid-column: 1 / -1;
+}
+
+.metric-card--icon .metric-line {
+  margin-top: 14px;
+}
+
+.metric-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--rf-radius-sm);
+  color: #3d62a6;
+  background: #e6eefb;
+}
+
+.metric-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.metric-grid > .metric-card:nth-child(4n + 1) .metric-icon {
+  color: #7a5cf0;
+  background: #efeafd;
+}
+.metric-grid > .metric-card:nth-child(4n + 2) .metric-icon {
+  color: #e0812a;
+  background: #fff0e1;
+}
+.metric-grid > .metric-card:nth-child(4n + 3) .metric-icon {
+  color: #23955a;
+  background: #e2f6ea;
+}
+.metric-grid > .metric-card:nth-child(4n + 4) .metric-icon {
+  color: #3d62a6;
+  background: #e6eefb;
+}
+
+.metric-label,
+.metric-card--large .metric-label {
+  color: var(--rf-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.metric-value,
+.metric-card--large .metric-value {
+  color: var(--rf-ink);
+  font-weight: 700;
+}
+
+.metric-note {
+  margin-top: 6px;
+  color: var(--rf-text);
+  font-size: 12.5px;
+}
+
+/* ---------- Inputs, selects and search ---------- */
+.filter-label {
+  color: var(--rf-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.filter-field input,
+.filter-field select,
+.list-filters select,
+.list-filters input[type="search"],
+.date-range-field {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--rf-line);
+  border-radius: var(--rf-radius-sm);
+  color: var(--rf-ink);
+  background-color: #fff;
+  font-size: 13.5px;
+}
+
+.cs-search {
+  height: 40px;
+  border-color: var(--rf-line);
+  border-radius: var(--rf-radius-sm);
+  background: #fff;
+}
+
+.filter-field input:focus-visible,
+.filter-field select:focus-visible,
+.list-filters select:focus-visible,
+.list-filters input:focus-visible,
+.date-range-field:focus-visible,
+.status-tab:focus-visible,
+.primary-pill:focus-visible {
+  outline: 2px solid var(--rf-green);
+  outline-offset: 2px;
+}
+
+/* ---------- Status tabs as a segmented control ---------- */
+.status-tabs {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--rf-radius-sm);
+  background: var(--rf-track);
+}
+
+.status-tab {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--rf-text);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.status-tab:hover {
+  color: var(--rf-ink);
+  background: transparent;
+}
+
+.status-tab[aria-selected="true"] {
+  border-color: transparent;
+  color: var(--rf-ink);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(28 36 52 / 14%);
+}
+
+.status-tab-count {
+  color: var(--rf-text);
+  background: #e4e8ee;
+}
+
+.status-tab[aria-selected="true"] .status-tab-count {
+  color: #fff;
+  background: var(--rf-green);
+}
+
+/* ---------- Soft status badges ---------- */
+.status-badge {
+  font-weight: 600;
+}
+
+.status-badge--success {
+  color: #1f8148;
+  background: #e2f6ea;
+}
+.status-badge--info {
+  color: #3d62a6;
+  background: #e6eefb;
+}
+.status-badge--warning {
+  color: #9a5f12;
+  background: #fff1d6;
+}
+.status-badge--danger {
+  color: #bf443d;
+  background: #fde7e5;
+}
+.status-badge--neutral {
+  color: var(--rf-text);
+  background: var(--rf-line-soft);
+}
+
+/* ---------- Tables ---------- */
+.list-table th {
+  color: var(--rf-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.list-table td {
+  font-size: 13.5px;
+}
+
+.list-table tbody tr {
+  border-top: 1px solid var(--rf-line-soft);
+}
+
+.list-table tbody tr:hover {
+  background: #f6f8fb;
+}
+
+/* ---------- Buttons ---------- */
+.primary-pill {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: var(--rf-radius-sm);
+  font-weight: 600;
+}
+
+.metric-card--large .metric-value,
+.algo-metrics.metric-grid .metric-card--large .metric-value {
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.15;
+}
+
+/* ---------- Remaining panels ---------- */
+.algo-hero-card,
+.booking-today-section {
+  border: 0;
+  border-radius: var(--rf-radius);
+  background: #fff;
+  box-shadow: var(--rf-shadow);
+}
+
+.booking-detail {
+  border-radius: var(--rf-radius);
+}
+
+.data-state,
+.empty-state,
+.empty-detail,
+.algo-empty,
+.row-action-menu,
+.date-range-popover {
+  border-radius: var(--rf-radius-sm);
+}
+
+.segmented-control {
+  border: 0;
+  border-radius: var(--rf-radius-sm);
+  background: var(--rf-track);
+}
+
+.segmented-control button {
+  border-radius: 8px;
+  color: var(--rf-text);
+}
+
+.segmented-control button[aria-pressed="true"] {
+  color: var(--rf-ink);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(28 36 52 / 14%);
+}
+
+/* ---------- Slot Ruangan ---------- */
+.slot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.slot-toolbar .status-tabs {
+  margin: 0;
+}
+
+.slot-add-form {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: var(--rf-radius-sm);
+  background: var(--rf-track);
+}
+
+.slot-add-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.slot-add-actions .cs-action {
+  height: 40px;
+}
+
+.slot-add-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.slot-table td.cell-number,
+.slot-table th.cell-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-code {
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-inline-form input {
+  width: 180px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--rf-line);
+  border-radius: 8px;
+  color: var(--rf-ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.slot-inline-form input:focus-visible {
+  outline: 2px solid var(--rf-green);
+  outline-offset: 1px;
+}
+
+.slot-row-error {
+  margin: 4px 0 0;
+  white-space: normal;
+}
+
+.slot-actions {
+  text-align: right;
+}
+
+.slot-actions .row-action-link + .row-action-link {
+  margin-left: 14px;
+}
+
+.slot-confirm-text {
+  margin-right: 12px;
+  color: var(--rf-ink);
+  font-weight: 600;
+}
+
+.row-action-link--danger {
+  color: #bf443d;
+}
+
+.slot-footnote {
+  margin: 12px 0 4px;
+  color: var(--rf-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 760px) {
+  .slot-add-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Right-aligned numeric columns in list tables */
+.list-table th.cell-number,
+.list-table td.cell-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-table td.cell-number {
+  padding-right: 32px;
+}
+
+.room-table th.cell-number {
+  padding-right: 32px;
+}
+
+/* Booking & Payment filters: location · date range · search, with room for the dates. */
+.list-filters {
+  grid-template-columns: minmax(180px, 1fr) minmax(320px, 1.5fr) minmax(220px, 1.2fr);
+  gap: 14px;
+}
+
+.list-filters .filter-label,
+.date-range .filter-label {
+  white-space: nowrap;
+}
+
+.booking-table .amount-sub {
+  color: var(--rf-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 1100px) {
+  .list-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .list-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status-badge--checkin {
+  color: #6a4bd8;
+  background: #efeafd;
+}
+.status-badge--noshow {
+  color: #5b6475;
+  background: #e9ecf1;
+}
+
+.list-truncated {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--rf-radius-sm);
+  color: #9a5f12;
+  background: #fff6e5;
+  font-size: 13px;
+}
+
+.metric-grid.summary-grid.summary-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .metric-grid.summary-grid.summary-grid--two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Check-in / check-out in the booking detail ---------- */
+.booking-detail > .status-badge {
+  margin-top: 6px;
+}
+.attendance-actions {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--rf-line-soft);
+  border-radius: var(--rf-radius-sm);
+  background: var(--rf-track);
+}
+.attendance-actions .primary-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.attendance-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--rf-ink);
+  font-size: 13px;
+}
+.attendance-confirm span {
+  flex: 1 1 100%;
+  font-weight: 600;
+}
+.attendance-hint {
+  margin: 8px 0 0;
+  color: var(--rf-muted);
+  font-size: 12px;
+}
+.attendance-error {
+  margin: 8px 0 0;
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.list-filters.list-filters--four {
+  grid-template-columns: minmax(170px, 1fr) minmax(150px, 0.8fr) minmax(320px, 1.6fr) minmax(200px, 1.1fr);
+}
+@media (max-width: 1100px) {
+  .list-filters.list-filters--four {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .list-filters.list-filters--four {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Check-in page ---------- */
+.checkin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.checkin-toolbar .status-tabs {
+  margin: 0;
+}
+.checkin-search {
+  width: min(280px, 100%);
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--rf-line);
+  border-radius: var(--rf-radius-sm);
+  font: inherit;
+}
+.checkin-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.checkin-action .primary-pill,
+.checkin-action .outline-pill {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.outline-pill {
+  border: 1px solid #4f72c4;
+  border-radius: 999px;
+  color: #3f63b5;
+  background: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.outline-pill:hover {
+  background: #eef2fb;
+}
+.checkin-action .attendance-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.filter-fixed {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--rf-line-soft);
+  border-radius: var(--rf-radius-sm);
+  color: var(--rf-ink);
+  background: var(--rf-track);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

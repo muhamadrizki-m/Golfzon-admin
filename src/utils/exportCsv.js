@@ -6,7 +6,7 @@ function escapeCell(value) {
 export function downloadCsv(filename, columns, rows) {
   const header = columns.map((column) => escapeCell(column.label)).join(",");
   const lines = rows.map((row) => columns.map((column) => escapeCell(column.value(row))).join(","));
-  const blob = new Blob([`﻿${[header, ...lines].join("\n")}`], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob([`\uFEFF${[header, ...lines].join("\n")}`], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

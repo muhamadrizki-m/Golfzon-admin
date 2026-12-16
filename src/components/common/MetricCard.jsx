@@ -91,13 +91,24 @@ export default function MetricCard({
   const hasTrend = typeof trend === "number" && Number.isFinite(trend);
   const up = hasTrend && trend >= 0;
   const good = hasTrend && (trend === 0 || up === higherIsBetter);
-  const trendText = hasTrend ? `${Math.abs(trend).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%` : "";
+  const trendText = hasTrend
+    ? `${Math.abs(trend).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`
+    : "";
 
   return (
-    <article className={`metric-card${size === "large" ? " metric-card--large" : ""}${icon ? " metric-card--icon" : ""}`}>
+    <article
+      className={`metric-card${size === "large" ? " metric-card--large" : ""}${icon ? " metric-card--icon" : ""}`}
+    >
       {icon && (
         <span aria-hidden="true" className="metric-icon">
-          <svg fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24">
+          <svg
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.8"
+            viewBox="0 0 24 24"
+          >
             {ICONS[icon]}
           </svg>
         </span>
@@ -114,7 +125,12 @@ export default function MetricCard({
             <span className={`metric-trend ${good ? "is-good" : "is-bad"}`} title={trendLabel}>
               <TrendArrow up={up} />
               {trendText}
-              {trendLabel && <span className="visually-hidden"> {up ? "naik" : "turun"} {trendLabel}</span>}
+              {trendLabel && (
+                <span className="visually-hidden">
+                  {" "}
+                  {up ? "naik" : "turun"} {trendLabel}
+                </span>
+              )}
             </span>
           )}
         </div>

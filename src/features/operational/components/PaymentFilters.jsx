@@ -1,6 +1,15 @@
 import DateRangePicker from "../../../components/common/DateRangePicker.jsx";
+import LocationField from "./LocationField.jsx";
 
-export default function PaymentFilters({ filters, onChange, presets, min, max, locations = [] }) {
+export default function PaymentFilters({
+  filters,
+  onChange,
+  presets,
+  min,
+  max,
+  locations = [],
+  fixedOutlet = null,
+}) {
   function updateFilter(event) {
     const { name, value } = event.target;
     onChange((current) => ({ ...current, [name]: value }));
@@ -8,25 +17,12 @@ export default function PaymentFilters({ filters, onChange, presets, min, max, l
 
   return (
     <div className="list-filters" aria-label="Filter daftar transaksi">
-      <label className="filter-field">
-        <span className="filter-label">Lokasi</span>
-        <select aria-label="Lokasi" name="location" onChange={updateFilter} value={filters.location}>
-          <option value="all">Semua lokasi</option>
-          {locations.map((location) => (
-            <option key={location} value={location}>{location}</option>
-          ))}
-        </select>
-      </label>
-
-      <label className="filter-field">
-        <span className="filter-label">Status pembayaran</span>
-        <select aria-label="Status pembayaran" name="status" onChange={updateFilter} value={filters.status}>
-          <option value="all">Semua status</option>
-          <option value="paid">Berhasil</option>
-          <option value="unpaid">Menunggu</option>
-          <option value="expired">Kedaluwarsa</option>
-        </select>
-      </label>
+      <LocationField
+        fixedOutlet={fixedOutlet}
+        locations={locations}
+        onChange={updateFilter}
+        value={filters.location}
+      />
 
       <DateRangePicker
         allowWholeMonth

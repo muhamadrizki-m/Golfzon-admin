@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function RowActions({ primaryLabel, primaryAriaLabel, onPrimary, menuLabel, items = [], variant }) {
+export default function RowActions({
+  primaryLabel,
+  primaryAriaLabel,
+  onPrimary,
+  menuLabel,
+  items = [],
+  variant,
+}) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState(null);
   const rootRef = useRef(null);
@@ -63,7 +70,11 @@ export default function RowActions({ primaryLabel, primaryAriaLabel, onPrimary, 
             ref={moreRef}
             type="button"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18" cy="12" r="1.7" /></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="6" cy="12" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="18" cy="12" r="1.7" />
+            </svg>
           </button>
           {open && (
             <div className="row-action-menu" role="menu" style={position}>

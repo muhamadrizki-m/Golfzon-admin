@@ -1,18 +1,9 @@
-// Golfzon-Services base URL. VITE_API_BASE_URL (in .env) wins when it is set at
-// build time. Otherwise a local dev host talks to the backend on port 8000, and
-// any deployed host talks to the production backend.
-const PRODUCTION_API_URL = "https://services.rzkm.my.id";
 const configuredApiUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL;
-const { protocol, hostname } = window.location;
-const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1" || /^(10|192\.168)\./.test(hostname);
-
-export const API_BASE_URL = (
-  configuredApiUrl || (isLocalHost ? `${protocol}//${hostname}:8000` : PRODUCTION_API_URL)
-).replace(/\/$/, "");
+const API_BASE_URL = (configuredApiUrl || "https://services.rzkm.my.id").replace(/\/$/, "");
 
 export const UNAUTHORIZED_EVENT = "golfzon-admin:unauthorized";
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, message) {
     super(message);
     this.name = "ApiError";

@@ -26,7 +26,13 @@ function AnalyticsIcon() {
 function ChevronIcon() {
   return (
     <svg aria-hidden="true" className="sidebar-chevron" fill="none" viewBox="0 0 24 24">
-      <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+      <path
+        d="m7 10 5 5 5-5"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+      />
     </svg>
   );
 }
@@ -53,7 +59,12 @@ function FormatIcon() {
   return (
     <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
       <rect height="16" rx="2" stroke="currentColor" strokeWidth="1.8" width="14" x="5" y="4" />
-      <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <path
+        d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -62,7 +73,12 @@ function FaqIcon() {
   return (
     <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <path
+        d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+      />
       <circle cx="12" cy="16.8" fill="currentColor" r="1" />
     </svg>
   );
@@ -82,7 +98,13 @@ function FacilityIcon() {
   return (
     <svg aria-hidden="true" className="sidebar-icon" fill="none" viewBox="0 0 24 24">
       <path d="M4 20V9.5L12 4l8 5.5V20" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
-      <path d="M9 20v-5.5h6V20M3 20h18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      <path
+        d="M9 20v-5.5h6V20M3 20h18"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -111,7 +133,12 @@ function AlgorithmIcon() {
       <circle cx="6" cy="6.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
       <circle cx="18" cy="6.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
       <circle cx="12" cy="17.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M8 7.8 10.6 15.6M16 7.8l-2.6 7.8M8.2 6.5h7.6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <path
+        d="M8 7.8 10.6 15.6M16 7.8l-2.6 7.8M8.2 6.5h7.6"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -119,8 +146,20 @@ function AlgorithmIcon() {
 function PredictionIcon() {
   return (
     <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
-      <path d="M4 18.5 9 13l3.5 3L20 7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-      <path d="M15.5 7.5H20V12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      <path
+        d="M4 18.5 9 13l3.5 3L20 7.5"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+      <path
+        d="M15.5 7.5H20V12"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -129,7 +168,13 @@ function EvaluationIcon() {
   return (
     <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
       <rect height="16" rx="2" stroke="currentColor" strokeWidth="1.8" width="14" x="5" y="4" />
-      <path d="m8.5 12 2.2 2.2 4.8-4.7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      <path
+        d="m8.5 12 2.2 2.2 4.8-4.7"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -140,16 +185,12 @@ function SupportIcon() {
       <path d="M5 13v-1.5a7 7 0 0 1 14 0V13" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
       <rect height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.8" width="3.5" x="3.5" y="12" />
       <rect height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.8" width="3.5" x="17" y="12" />
-      <path d="M19 17.5c0 1.6-1.6 2.5-4.5 2.5H13" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-    </svg>
-  );
-}
-
-function ChatIcon() {
-  return (
-    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
-      <path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5a1.5 1.5 0 0 1-1.5-1.5z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
-      <path d="M8.5 9.5h7M8.5 12.5h4.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <path
+        d="M19 17.5c0 1.6-1.6 2.5-4.5 2.5H13"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -157,7 +198,13 @@ function ChatIcon() {
 function CollapseIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="m14.5 6.5-5.5 5.5 5.5 5.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" />
+      <path
+        d="m14.5 6.5-5.5 5.5 5.5 5.5"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.4"
+      />
     </svg>
   );
 }
@@ -181,7 +228,6 @@ const NAV_GROUPS = [
       { id: "analitik", label: "Ringkasan", Icon: SummaryIcon },
       { id: "analitik-prediksi", label: "Prediksi Keterisian", Icon: PredictionIcon },
       { id: "analitik-segmentasi", label: "Segmentasi Pelanggan", Icon: AlgorithmIcon },
-      { id: "analitik-evaluasi", label: "Evaluasi Model", Icon: EvaluationIcon },
     ],
   },
   {
@@ -189,8 +235,7 @@ const NAV_GROUPS = [
     label: "Customer Service",
     Icon: SupportIcon,
     pages: [
-      { id: "cs-monitoring", label: "Monitoring", Icon: SummaryIcon },
-      { id: "cs-my-tickets", label: "Tiket Saya", Icon: ChatIcon },
+      { id: "cs-monitoring", label: "Manajemen Tiket", Icon: SummaryIcon },
       { id: "cs-format", label: "Format Balasan", Icon: FormatIcon },
       { id: "cs-faq", label: "Kelola FAQ", Icon: FaqIcon },
     ],
@@ -199,13 +244,20 @@ const NAV_GROUPS = [
     id: "fasilitas",
     label: "Outlet & Fasilitas",
     Icon: FacilityIcon,
-    pages: [{ id: "fas-ruangan", label: "Ruangan & Harga", Icon: DataTableIcon }],
+    pages: [{ id: "fas-ruangan", label: "Ruangan & Slot", Icon: DataTableIcon }],
   },
   {
     id: "it",
     label: "IT Operation",
     Icon: ItOperationIcon,
-    pages: IT_PAGES.map((page) => ({ id: page.id, label: page.label, Icon: DataTableIcon })),
+    pages: [
+      ...IT_PAGES.filter((page) => page.id !== "it-unit").map((page) => ({
+        id: page.id,
+        label: page.label,
+        Icon: DataTableIcon,
+      })),
+      { id: "it-evaluasi-model", label: "Evaluasi Model", Icon: EvaluationIcon },
+    ],
   },
 ];
 const COLLAPSED_KEY = "gz-admin-sidebar-collapsed";
@@ -221,8 +273,13 @@ function UnreadBadge({ count }) {
 
 export default function AdminLayout({ activePage, onNavigate, onLogout, user, menus = [], children }) {
   const unread = useSupportUnread(menus.includes("cs"));
-  const groups = NAV_GROUPS.filter((group) => menus.includes(group.id));
-  const [openGroups, setOpenGroups] = useState(() => Object.fromEntries(NAV_GROUPS.map((group) => [group.id, true])));
+  const groups = NAV_GROUPS.filter((group) => menus.includes(group.id)).map((group) => ({
+    ...group,
+    pages: group.pages.filter((page) => page.id !== "it-ruangan" || !menus.includes("fasilitas")),
+  }));
+  const [openGroups, setOpenGroups] = useState(() =>
+    Object.fromEntries(NAV_GROUPS.map((group) => [group.id, true])),
+  );
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return window.localStorage.getItem(COLLAPSED_KEY) === "1";
@@ -239,12 +296,13 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
     }
   }, [collapsed]);
 
-
   return (
     <div className={`admin-shell${collapsed ? " is-collapsed" : ""}`}>
       <aside className="admin-sidebar" aria-label="Navigasi GOLFZON Admin">
         <div className="admin-brand" title="GOLFZON Admin">
-          <span aria-hidden="true" className="admin-brand-mark">G</span>
+          <span aria-hidden="true" className="admin-brand-mark">
+            G
+          </span>
           <span className="admin-brand-name">GOLFZON</span>
           <span className="admin-brand-caption">ADMIN</span>
         </div>
@@ -260,13 +318,35 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
           <CollapseIcon />
         </button>
 
+        {groups.length > 0 && (
+          <select
+            className="mobile-navigation"
+            aria-label="Pilih halaman"
+            value={activePage}
+            onChange={(event) => onNavigate(event.target.value)}
+          >
+            {groups.map((group) => (
+              <optgroup key={group.id} label={group.label}>
+                {group.pages.map((page) => (
+                  <option key={page.id} value={page.id}>
+                    {page.label}
+                    {page.id === "cs-monitoring" && unread ? ` (${unread})` : ""}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        )}
         <nav className="sidebar-navigation" aria-label="Bagian dashboard">
           {groups.map(({ id: groupId, label: groupLabel, Icon: GroupIcon, pages }) => {
             const open = openGroups[groupId];
             const active = pages.some((page) => page.id === activePage);
             const groupUnread = groupId === "cs" && !open ? unread : 0;
             return (
-              <div className={`sidebar-group${active ? " is-active" : ""}${open ? " is-open" : ""}`} key={groupId}>
+              <div
+                className={`sidebar-group${active ? " is-active" : ""}${open ? " is-open" : ""}`}
+                key={groupId}
+              >
                 <button
                   aria-controls={`sidebar-${groupId}-pages`}
                   aria-expanded={open}
@@ -288,7 +368,13 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
                     return (
                       <button
                         aria-current={activePage === id ? "page" : undefined}
-                        aria-label={pageUnread ? `${label}, ${pageUnread} pesan belum dibaca` : collapsed ? label : undefined}
+                        aria-label={
+                          pageUnread
+                            ? `${label}, ${pageUnread} pesan belum dibaca`
+                            : collapsed
+                              ? label
+                              : undefined
+                        }
                         className="sidebar-link sidebar-sublink"
                         key={id}
                         onClick={() => onNavigate(id)}
@@ -310,16 +396,18 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
         {user && (
           <div className="sidebar-note sidebar-account">
             <strong>{user.nama || "Admin"}</strong>
-            <p>{user.jabatan?.nama || "Karyawan"} · NIK {user.nik}</p>
+            <p>
+              {user.jabatan?.nama || "Karyawan"} · NIK {user.nik}
+            </p>
             <p>{user.outlet?.nama || "Semua outlet"}</p>
-            <button className="sidebar-logout" onClick={onLogout} type="button">Keluar</button>
+            <button className="sidebar-logout" onClick={onLogout} type="button">
+              Keluar
+            </button>
           </div>
         )}
       </aside>
 
-      <main className="admin-main">
-        {children}
-      </main>
+      <main className="admin-main">{children}</main>
     </div>
   );
 }

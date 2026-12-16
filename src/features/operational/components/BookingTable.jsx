@@ -1,12 +1,23 @@
 import CopyButton from "../../../components/common/CopyButton.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
-import { bookingStatusLabels, paymentStatusLabels } from "../data/statusLabels.js";
-import { formatMoney, formatShortDate } from "../utils/dateAndMoney.js";
+import { bookingStageLabels } from "../data/statusLabels.js";
+import { formatShortDate } from "../utils/dateAndMoney.js";
 
 function SortChevron({ direction }) {
   return (
-    <svg aria-hidden="true" className={`sort-chevron${direction === "asc" ? " is-asc" : ""}`} fill="none" viewBox="0 0 24 24">
-      <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+    <svg
+      aria-hidden="true"
+      className={`sort-chevron${direction === "asc" ? " is-asc" : ""}`}
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="m7 10 5 5 5-5"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.2"
+      />
     </svg>
   );
 }
@@ -17,7 +28,7 @@ export default function BookingTable({
   sortDirection = "desc",
   onSort,
   emptyTitle = "Tidak ada booking yang cocok",
-  emptyText = "Ubah rentang tanggal, tab, atau filter untuk melihat data contoh lainnya.",
+  emptyText = "Ubah rentang tanggal, tab, atau filter untuk melihat booking lainnya.",
 }) {
   if (bookings.length === 0) {
     return (
@@ -41,14 +52,20 @@ export default function BookingTable({
                   Tanggal main
                   <SortChevron direction={sortDirection} />
                 </button>
-              ) : "Tanggal main"}
+              ) : (
+                "Tanggal main"
+              )}
             </th>
             <th scope="col">Kode booking</th>
             <th scope="col">Jam</th>
             <th scope="col">Pelanggan</th>
-            <th scope="col">Nominal</th>
-            <th scope="col"><span className="visually-hidden">Aksi</span></th>
-            <th scope="col"><span className="visually-hidden">Salin</span></th>
+            <th scope="col">Lokasi &amp; ruangan</th>
+            <th scope="col">
+              <span className="visually-hidden">Aksi</span>
+            </th>
+            <th scope="col">
+              <span className="visually-hidden">Salin</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -56,18 +73,18 @@ export default function BookingTable({
             return (
               <tr key={booking.id}>
                 <td>
-                  <StatusBadge label={bookingStatusLabels[booking.bookingStatus]} status={booking.bookingStatus} />
+                  <StatusBadge label={bookingStageLabels[booking.stage]} status={booking.stage} />
                 </td>
                 <td className="cell-muted">{formatShortDate(booking.bookedOn)}</td>
                 <td className="cell-strong">{formatShortDate(booking.playDate)}</td>
                 <td className="cell-muted">{booking.id}</td>
-                <td className="cell-muted">{booking.startTime}–{booking.endTime}</td>
+                <td className="cell-muted">
+                  {booking.startTime}–{booking.endTime}
+                </td>
                 <td>{booking.customerName}</td>
                 <td className="amount-cell">
-                  <span className="cell-strong">{formatMoney(booking.amount)}</span>
-                  <span className={`amount-sub payment-note--${booking.paymentStatus}`}>
-                    {paymentStatusLabels[booking.paymentStatus]}
-                  </span>
+                  <span>{booking.location?.replace(/^Golfzon\s+/i, "")}</span>
+                  <span className="amount-sub">{booking.room}</span>
                 </td>
                 <td>
                   <button

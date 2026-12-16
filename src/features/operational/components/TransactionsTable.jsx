@@ -9,12 +9,7 @@ function getSettledTime(transaction) {
   return null;
 }
 
-export default function TransactionsTable({
-  transactions,
-  onDetail,
-  sortDirection = "desc",
-  onSort,
-}) {
+export default function TransactionsTable({ transactions, onDetail, sortDirection = "desc", onSort }) {
   if (transactions.length === 0) {
     return (
       <div className="empty-state">
@@ -36,17 +31,34 @@ export default function TransactionsTable({
               {onSort ? (
                 <button className="sort-button" onClick={onSort} type="button">
                   ID transaksi
-                  <svg aria-hidden="true" className={`sort-chevron${sortDirection === "asc" ? " is-asc" : ""}`} fill="none" viewBox="0 0 24 24">
-                    <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+                  <svg
+                    aria-hidden="true"
+                    className={`sort-chevron${sortDirection === "asc" ? " is-asc" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="m7 10 5 5 5-5"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2.2"
+                    />
                   </svg>
                 </button>
-              ) : "ID transaksi"}
+              ) : (
+                "ID transaksi"
+              )}
             </th>
             <th scope="col">Kode booking</th>
             <th scope="col">Pelanggan</th>
             <th scope="col">Nominal</th>
-            <th scope="col"><span className="visually-hidden">Aksi</span></th>
-            <th scope="col"><span className="visually-hidden">Salin</span></th>
+            <th scope="col">
+              <span className="visually-hidden">Aksi</span>
+            </th>
+            <th scope="col">
+              <span className="visually-hidden">Salin</span>
+            </th>
           </tr>
         </thead>
         <tbody>

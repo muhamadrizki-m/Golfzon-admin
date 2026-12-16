@@ -21,18 +21,20 @@ export function useAnalyst(path, params = {}) {
 
   useEffect(() => {
     if (key === null) {
-      setState({ data: null, error: null, loading: false });
+      setState({ key, data: null, error: null, loading: false });
       return undefined;
     }
     const controller = new AbortController();
-    setState((current) => ({ data: current.data, error: null, loading: true }));
+    setState({ key, data: null, error: null, loading: true });
     apiRequest(key, { signal: controller.signal })
-      .then((data) => setState({ data, error: null, loading: false }))
+      .then((data) => !controller.signal.aborted && setState({ key, data, error: null, loading: false }))
       .catch((error) => {
-        if (error.name !== "AbortError") setState({ data: null, error, loading: false });
+        if (!controller.signal.aborted && error.name !== "AbortError")
+          setState({ key, data: null, error, loading: false });
       });
     return () => controller.abort();
   }, [key, attempt]);
 
-  return { ...state, reload: () => setAttempt((value) => value + 1) };
+  const visible = state.key === key ? state : { data: null, error: null, loading: key !== null };
+  return { ...visible, reload: () => setAttempt((value) => value + 1) };
 }

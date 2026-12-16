@@ -28,11 +28,6 @@ export function formatMoney(amount) {
   }).format(amount);
 }
 
-export function isDateInRange(dateValue, from, to) {
-  if (!dateValue) return false;
-  return (!from || dateValue >= from) && (!to || dateValue <= to);
-}
-
 export function getJakartaToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
@@ -52,14 +47,6 @@ export function formatLongDate(dateValue) {
     year: "numeric",
     timeZone: "Asia/Jakarta",
   }).format(new Date(`${dateValue}T00:00:00+07:00`));
-}
-
-export function getMonthOptions(year) {
-  const formatter = new Intl.DateTimeFormat("id-ID", { month: "long", timeZone: "UTC" });
-  return Array.from({ length: 12 }, (_, index) => ({
-    value: String(index + 1).padStart(2, "0"),
-    label: formatter.format(new Date(Date.UTC(year, index, 1))),
-  }));
 }
 
 export function shiftIsoDate(isoDate, days) {
@@ -83,6 +70,6 @@ export function formatNumber(amount) {
 
 // Percentage change from previous to current; null when there is no base.
 export function percentChange(current, previous) {
-  if (!previous) return null;
+  if (!Number.isFinite(current) || !Number.isFinite(previous) || previous <= 0) return null;
   return ((current - previous) / previous) * 100;
 }

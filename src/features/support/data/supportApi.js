@@ -13,8 +13,7 @@ export const sendReply = (ticketId, message) =>
 export const updateStatus = (ticketId, status, reason) =>
   apiRequest(`${BASE}/tickets/${ticketId}/status`, { method: "PATCH", body: { status, reason } });
 
-export const claimTicket = (ticketId) =>
-  apiRequest(`${BASE}/tickets/${ticketId}/claim`, { method: "POST" });
+export const claimTicket = (ticketId) => apiRequest(`${BASE}/tickets/${ticketId}/claim`, { method: "POST" });
 
 export const releaseTicketClaim = (ticketId, reason) =>
   apiRequest(`${BASE}/tickets/${ticketId}/claim`, { method: "DELETE", body: { reason } });
@@ -43,7 +42,8 @@ function usePolling(path, intervalMs, refreshEvent) {
         const data = await apiRequest(path, { signal: controller.signal });
         if (!controller.signal.aborted) setState({ data, error: null, loading: false });
       } catch (error) {
-        if (!controller.signal.aborted && error.name !== "AbortError") setState((current) => ({ ...current, error, loading: false }));
+        if (!controller.signal.aborted && error.name !== "AbortError")
+          setState((current) => ({ ...current, error, loading: false }));
       }
     },
     [path],

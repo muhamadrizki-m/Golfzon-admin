@@ -17,7 +17,8 @@ export default function OccupancyPrediction() {
           <span className="section-meta">Simulasi</span>
         </div>
         <p className="prediction-parameters">
-          {occupancyExample.facilityType} <span>·</span> {occupancyExample.dayType} <span>·</span> {occupancyExample.time} WIB
+          {occupancyExample.facilityType} <span>·</span> {occupancyExample.dayType} <span>·</span>{" "}
+          {occupancyExample.time} WIB
         </p>
         <p className="prediction-value">
           {occupancyExample.predictedUnits} <span>unit terpakai</span>
@@ -29,11 +30,16 @@ export default function OccupancyPrediction() {
         >
           <span style={{ width: `${fill}%` }} />
         </div>
-        <p className="chart-footnote">Pembanding kapasitas master ilustratif: {occupancyExample.masterCapacityExample} unit.</p>
+        <p className="chart-footnote">
+          Pembanding kapasitas master ilustratif: {occupancyExample.masterCapacityExample} unit.
+        </p>
       </div>
       <aside className="capacity-note">
         <h3>Catatan kapasitas</h3>
-        <p>Kapasitas master bukan stok perangkat. Contoh ini belum memperhitungkan maintenance dan tidak menunjukkan unit siap pakai.</p>
+        <p>
+          Kapasitas master bukan stok perangkat. Contoh ini belum memperhitungkan maintenance dan tidak
+          menunjukkan unit siap pakai.
+        </p>
       </aside>
     </section>
   );

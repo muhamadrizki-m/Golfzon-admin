@@ -1,14 +1,20 @@
+import { copyText } from "../../utils/copyText.js";
+import { CopyIcon, CheckIcon, SearchIcon } from "../../components/common/ActionIcons.jsx";
 import { useEffect, useMemo, useState } from "react";
 import StatusTabs from "../../components/common/StatusTabs.jsx";
 import { REPLY_TEMPLATES, TEMPLATE_CATEGORIES } from "./data/replyTemplates.js";
 
 const NAME_KEY = "gz-cs-format-name";
-const CATEGORY_LABELS = Object.fromEntries(TEMPLATE_CATEGORIES.map((category) => [category.id, category.label]));
+const CATEGORY_LABELS = Object.fromEntries(
+  TEMPLATE_CATEGORIES.map((category) => [category.id, category.label]),
+);
 const TOKEN_PATTERN = /(\{[a-z_]+\}|\[[^\]]+\])/g;
 
 // "Selamat pagi/siang/sore/malam" for the current time in Jakarta.
 function greetingNow() {
-  const hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }));
+  const hour = Number(
+    new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }),
+  );
   if (hour >= 4 && hour < 11) return "Selamat pagi";
   if (hour >= 11 && hour < 15) return "Selamat siang";
   if (hour >= 15 && hour < 18) return "Selamat sore";
@@ -17,64 +23,17 @@ function greetingNow() {
 
 // Splits a template into plain text, automatic fields (filled) and manual [fields].
 function fillTemplate(text, values) {
-  return text.split(TOKEN_PATTERN).filter(Boolean).map((part) => {
-    if (part.startsWith("{")) {
-      const key = part.slice(1, -1);
-      return { type: "auto", text: values[key] ?? part };
-    }
-    if (part.startsWith("[")) return { type: "manual", text: part };
-    return { type: "text", text: part };
-  });
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Clipboard API unavailable or refused: fall back to a hidden textarea.
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    let ok = false;
-    try {
-      ok = document.execCommand("copy");
-    } catch {
-      ok = false;
-    }
-    textarea.remove();
-    return ok;
-  }
-}
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <rect height="12" rx="2" stroke="currentColor" strokeWidth="1.8" width="11" x="9" y="8" />
-      <path d="M15 5.5V5a1.5 1.5 0 0 0-1.5-1.5h-8A1.5 1.5 0 0 0 4 5v9.5A1.5 1.5 0 0 0 5.5 16H6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="m5.5 12.5 4 4 9-9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
-      <path d="m16 16 4 4" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-    </svg>
-  );
+  return text
+    .split(TOKEN_PATTERN)
+    .filter(Boolean)
+    .map((part) => {
+      if (part.startsWith("{")) {
+        const key = part.slice(1, -1);
+        return { type: "auto", text: values[key] ?? part };
+      }
+      if (part.startsWith("[")) return { type: "manual", text: part };
+      return { type: "text", text: part };
+    });
 }
 
 function TemplateCard({ template, values }) {
@@ -111,19 +70,19 @@ function TemplateCard({ template, values }) {
         </button>
       </header>
       <p className="cs-format-text">
-        {parts.map((part, index) => (
-          part.type === "text"
-            ? part.text
-            : (
-              <mark
-                className={`cs-format-field cs-format-field--${part.type}`}
-                key={index}
-                title={part.type === "manual" ? "Isi sendiri sebelum dikirim" : "Terisi otomatis"}
-              >
-                {part.text}
-              </mark>
-            )
-        ))}
+        {parts.map((part, index) =>
+          part.type === "text" ? (
+            part.text
+          ) : (
+            <mark
+              className={`cs-format-field cs-format-field--${part.type}`}
+              key={index}
+              title={part.type === "manual" ? "Isi sendiri sebelum dikirim" : "Terisi otomatis"}
+            >
+              {part.text}
+            </mark>
+          ),
+        )}
       </p>
       {manualCount > 0 && (
         <p className="cs-format-hint">Ganti {manualCount} isian bertanda kuning sebelum dikirim.</p>
@@ -154,19 +113,23 @@ export default function ReplyFormatsPage({ user }) {
 
   useEffect(() => {
     try {
-      if (agentName.trim() && agentName.trim() !== defaultName) window.localStorage.setItem(NAME_KEY, agentName.trim());
+      if (agentName.trim() && agentName.trim() !== defaultName)
+        window.localStorage.setItem(NAME_KEY, agentName.trim());
       else window.localStorage.removeItem(NAME_KEY);
     } catch {
       // Storage may be unavailable; the name still works for this visit.
     }
   }, [agentName, defaultName]);
 
-  const values = useMemo(() => ({
-    salam: greeting,
-    nama_cs: agentName.trim() || "Customer Service GOLFZON",
-    pelanggan: customerName.trim() || "Kak",
-    outlet: user?.outlet?.nama || "GOLFZON",
-  }), [agentName, customerName, greeting, user]);
+  const values = useMemo(
+    () => ({
+      salam: greeting,
+      nama_cs: agentName.trim() || "Customer Service GOLFZON",
+      pelanggan: customerName.trim() || "Kak",
+      outlet: user?.outlet?.nama || "GOLFZON",
+    }),
+    [agentName, customerName, greeting, user],
+  );
 
   const tabs = [
     { id: "all", label: "Semua", count: REPLY_TEMPLATES.length },
@@ -191,7 +154,8 @@ export default function ReplyFormatsPage({ user }) {
         <div>
           <h1 id="cs-format-title">Format Balasan</h1>
           <p className="algo-page-description">
-            Template balasan siap pakai. Nama Anda terisi otomatis, tinggal klik <b>Salin</b> lalu tempel di room chat.
+            Template balasan siap pakai. Nama Anda terisi otomatis, tinggal klik <b>Salin</b> lalu tempel di
+            room chat.
           </p>
         </div>
       </header>
@@ -213,7 +177,9 @@ export default function ReplyFormatsPage({ user }) {
           )}
         </label>
         <label className="cs-format-input">
-          <span>Nama pelanggan <i>(opsional)</i></span>
+          <span>
+            Nama pelanggan <i>(opsional)</i>
+          </span>
           <input
             maxLength={60}
             onChange={(event) => setCustomerName(event.target.value)}
@@ -223,9 +189,15 @@ export default function ReplyFormatsPage({ user }) {
           />
         </label>
         <div className="cs-format-legend" aria-label="Keterangan warna">
-          <span><mark className="cs-format-field cs-format-field--auto">Biru</mark> terisi otomatis</span>
-          <span><mark className="cs-format-field cs-format-field--manual">[Kuning]</mark> isi sendiri</span>
-          <span>Salam saat ini: <b>{greeting}</b></span>
+          <span>
+            <mark className="cs-format-field cs-format-field--auto">Biru</mark> terisi otomatis
+          </span>
+          <span>
+            <mark className="cs-format-field cs-format-field--manual">[Kuning]</mark> isi sendiri
+          </span>
+          <span>
+            Salam saat ini: <b>{greeting}</b>
+          </span>
         </div>
       </div>
 
@@ -246,10 +218,14 @@ export default function ReplyFormatsPage({ user }) {
 
         {visible.length ? (
           <div className="cs-format-grid">
-            {visible.map((template) => <TemplateCard key={template.id} template={template} values={values} />)}
+            {visible.map((template) => (
+              <TemplateCard key={template.id} template={template} values={values} />
+            ))}
           </div>
         ) : (
-          <div className="empty-state"><strong>Tidak ada format yang cocok</strong></div>
+          <div className="empty-state">
+            <strong>Tidak ada format yang cocok</strong>
+          </div>
         )}
       </div>
     </section>

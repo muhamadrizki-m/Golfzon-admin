@@ -57,7 +57,7 @@
   color: var(--list-ink);
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .list-page-actions {
@@ -116,7 +116,9 @@
   border: 0;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(28 36 52 / 4%), 0 6px 18px rgb(28 36 52 / 5%);
+  box-shadow:
+    0 1px 2px rgb(28 36 52 / 4%),
+    0 6px 18px rgb(28 36 52 / 5%);
 }
 
 /* Icon tile on the left, label and value on the right */
@@ -168,7 +170,7 @@
   color: var(--list-ink);
   font-size: 28px;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -310,7 +312,9 @@
   padding: 14px 14px 12px;
   border-radius: 4px;
   background: #fff;
-  box-shadow: 0 10px 30px rgb(28 36 52 / 16%), 0 1px 4px rgb(28 36 52 / 8%);
+  box-shadow:
+    0 10px 30px rgb(28 36 52 / 16%),
+    0 1px 4px rgb(28 36 52 / 8%);
 }
 
 .date-range-popover--to {
@@ -488,7 +492,10 @@ button.calendar-title:hover {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .status-tab:hover {
@@ -582,7 +589,7 @@ button.calendar-title:hover {
 .sort-chevron {
   width: 12px;
   height: 12px;
-  transition: transform .15s ease;
+  transition: transform 0.15s ease;
 }
 
 .sort-chevron.is-asc {
@@ -620,11 +627,21 @@ button.calendar-title:hover {
   white-space: nowrap;
 }
 
-.status-badge--success { background: var(--tone-success); }
-.status-badge--info { background: var(--tone-info); }
-.status-badge--warning { background: var(--tone-warning); }
-.status-badge--danger { background: var(--tone-danger); }
-.status-badge--neutral { background: var(--tone-neutral); }
+.status-badge--success {
+  background: var(--tone-success);
+}
+.status-badge--info {
+  background: var(--tone-info);
+}
+.status-badge--warning {
+  background: var(--tone-warning);
+}
+.status-badge--danger {
+  background: var(--tone-danger);
+}
+.status-badge--neutral {
+  background: var(--tone-neutral);
+}
 
 /* Row actions */
 .row-actions {
@@ -678,7 +695,9 @@ button.calendar-title:hover {
   padding: 6px;
   border-radius: 4px;
   background: #fff;
-  box-shadow: 0 10px 30px rgb(28 36 52 / 16%), 0 1px 4px rgb(28 36 52 / 8%);
+  box-shadow:
+    0 10px 30px rgb(28 36 52 / 16%),
+    0 1px 4px rgb(28 36 52 / 8%);
 }
 
 .row-action-menu button {
@@ -852,17 +871,25 @@ button.calendar-title:hover {
   line-height: 1.2;
 }
 
-.amount-sub.payment-note--paid { color: var(--tone-success-text); }
-.amount-sub.payment-note--unpaid { color: var(--tone-warning-text); }
+.amount-sub.payment-note--paid {
+  color: var(--tone-success-text);
+}
+.amount-sub.payment-note--unpaid {
+  color: var(--tone-warning-text);
+}
 .amount-sub.payment-note--expired,
-.amount-sub.payment-note--failed { color: var(--tone-danger-text); }
+.amount-sub.payment-note--failed {
+  color: var(--tone-danger-text);
+}
 
 /* White card around a list section, e.g. "Booking hari ini" */
 .list-section--card {
   padding: 18px 20px 8px;
   border-radius: 6px;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(28 36 52 / 5%), 0 4px 14px rgb(28 36 52 / 5%);
+  box-shadow:
+    0 1px 2px rgb(28 36 52 / 5%),
+    0 4px 14px rgb(28 36 52 / 5%);
 }
 
 .list-section--card .list-section-heading {
@@ -886,7 +913,9 @@ button.calendar-title:hover {
   border-radius: 6px;
   color: var(--list-ink);
   background: transparent;
-  transition: background-color .15s ease, color .15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .copy-button:hover {
@@ -983,7 +1012,9 @@ button.calendar-title:hover {
   padding: 28px 28px 24px;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(28 36 52 / 4%), 0 12px 32px rgb(28 36 52 / 8%);
+  box-shadow:
+    0 1px 2px rgb(28 36 52 / 4%),
+    0 12px 32px rgb(28 36 52 / 8%);
 }
 
 .login-brand {
@@ -1036,7 +1067,7 @@ button.calendar-title:hover {
 }
 
 .login-submit:disabled {
-  opacity: .6;
+  opacity: 0.6;
   cursor: default;
 }
 

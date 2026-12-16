@@ -30,19 +30,41 @@ export default function Pagination({ page, pageCount, onChange, label = "Navigas
 
   return (
     <nav aria-label={label} className="pagination">
-      <button aria-label="Halaman sebelumnya" className="pagination-arrow" disabled={page === 1} onClick={() => goTo(page - 1)} type="button">←</button>
-      {getPageItems(page, pageCount).map((item) => (typeof item === "number" ? (
-        <button
-          aria-current={item === page ? "page" : undefined}
-          className="pagination-page"
-          key={item}
-          onClick={() => goTo(item)}
-          type="button"
-        >
-          {item}
-        </button>
-      ) : <span aria-hidden="true" className="pagination-gap" key={item}>…</span>))}
-      <button aria-label="Halaman berikutnya" className="pagination-arrow" disabled={page === pageCount} onClick={() => goTo(page + 1)} type="button">→</button>
+      <button
+        aria-label="Halaman sebelumnya"
+        className="pagination-arrow"
+        disabled={page === 1}
+        onClick={() => goTo(page - 1)}
+        type="button"
+      >
+        ←
+      </button>
+      {getPageItems(page, pageCount).map((item) =>
+        typeof item === "number" ? (
+          <button
+            aria-current={item === page ? "page" : undefined}
+            className="pagination-page"
+            key={item}
+            onClick={() => goTo(item)}
+            type="button"
+          >
+            {item}
+          </button>
+        ) : (
+          <span aria-hidden="true" className="pagination-gap" key={item}>
+            …
+          </span>
+        ),
+      )}
+      <button
+        aria-label="Halaman berikutnya"
+        className="pagination-arrow"
+        disabled={page === pageCount}
+        onClick={() => goTo(page + 1)}
+        type="button"
+      >
+        →
+      </button>
       <form className="pagination-jump" onSubmit={submitDraft}>
         <input
           aria-label="Lompat ke halaman"

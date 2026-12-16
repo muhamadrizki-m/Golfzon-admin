@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { matchesSearch, pageView, statusView } from "./utils/listView.js";
+import { useEffect, useMemo, useState } from "react";
 import DataState from "../../components/common/DataState.jsx";
 import MetricCard from "../../components/common/MetricCard.jsx";
 import PageHeader from "../../components/common/PageHeader.jsx";
@@ -8,30 +9,47 @@ import { downloadCsv } from "../../utils/exportCsv.js";
 import BookingDetailDialog from "./components/BookingDetailDialog.jsx";
 import BookingFilters from "./components/BookingFilters.jsx";
 import BookingTable from "./components/BookingTable.jsx";
-import { fetchBookings, uniqueLocations, useRangeData } from "./data/operationalApi.js";
-import { bookingStatusLabels, paymentStatusLabels } from "./data/statusLabels.js";
-import { formatLongDate, formatNumber, getJakartaToday, percentChange, shiftIsoDate } from "./utils/dateAndMoney.js";
+import {
+  fetchBookings,
+  fetchBookingsByCreated,
+  fetchBookingSummary,
+  useRangeData,
+} from "./data/operationalApi.js";
+import { bookingStageLabels } from "./data/statusLabels.js";
+import { formatNumber, getJakartaToday, percentChange, shiftIsoDate } from "./utils/dateAndMoney.js";
 
-const PAGE_SIZE = 15;
 const playKey = (booking) => `${booking.playDate} ${booking.startTime}`;
 
+// Booking stages (see bookingStage): Menunggu → Terkonfirmasi → Check in → Selesai.
 const STATUS_TABS = [
-  { id: "awaiting", label: "Menunggu bayar", showCount: true, match: (booking) => booking.paymentStatus === "unpaid" },
-  { id: "upcoming", label: "Akan datang", match: (booking) => booking.bookingStatus === "confirmed" },
-  { id: "all", label: "Semua booking", match: () => true },
+  { id: "all", label: "Semua", match: () => true },
+  { id: "pending", label: "Menunggu", showCount: true, match: (booking) => booking.stage === "pending" },
+  {
+    id: "confirmed",
+    label: "Terkonfirmasi",
+    showCount: true,
+    match: (booking) => booking.stage === "confirmed",
+  },
+  {
+    id: "checked_in",
+    label: "Check in",
+    showCount: true,
+    match: (booking) => booking.stage === "checked_in",
+  },
+  { id: "completed", label: "Selesai", match: (booking) => booking.stage === "completed" },
+  { id: "no_show", label: "No show", match: (booking) => booking.stage === "no_show" },
+  { id: "cancelled", label: "Dibatalkan", match: (booking) => booking.stage === "cancelled" },
 ];
 
 const CSV_COLUMNS = [
   { label: "Kode booking", value: (booking) => booking.id },
-  { label: "Status booking", value: (booking) => bookingStatusLabels[booking.bookingStatus] },
-  { label: "Status pembayaran", value: (booking) => paymentStatusLabels[booking.paymentStatus] },
+  { label: "Status booking", value: (booking) => bookingStageLabels[booking.stage] },
   { label: "Dipesan", value: (booking) => booking.bookedOn },
   { label: "Tanggal main", value: (booking) => booking.playDate },
   { label: "Jam", value: (booking) => `${booking.startTime}-${booking.endTime}` },
   { label: "Pelanggan", value: (booking) => booking.customerName },
   { label: "Lokasi", value: (booking) => booking.location },
   { label: "Ruang", value: (booking) => booking.room },
-  { label: "Nominal", value: (booking) => booking.amount },
 ];
 
 function monthRange(today, offset) {
@@ -41,80 +59,72 @@ function monthRange(today, offset) {
   return { from: first.toISOString().slice(0, 10), to: last.toISOString().slice(0, 10) };
 }
 
-export default function BookingPage() {
+export default function BookingPage({ user }) {
   const today = getJakartaToday();
   const currentYear = Number(today.slice(0, 4));
-  const presets = useMemo(() => [
-    { label: "Hari ini", range: () => ({ from: today, to: today }) },
-    { label: "Bulan ini", range: () => monthRange(today, 0) },
-    { label: "7 hari terakhir", range: () => ({ from: shiftIsoDate(today, -6), to: today }) },
-    { label: "Bulan lalu", range: () => monthRange(today, -1) },
-  ], [today]);
+  const presets = useMemo(
+    () => [
+      { label: "Hari ini", range: () => ({ from: today, to: today }) },
+      { label: "Bulan ini", range: () => monthRange(today, 0) },
+      { label: "7 hari terakhir", range: () => ({ from: shiftIsoDate(today, -6), to: today }) },
+      { label: "Bulan lalu", range: () => monthRange(today, -1) },
+    ],
+    [today],
+  );
 
   const [filters, setFilters] = useState(() => ({
     ...monthRange(today, 0),
     search: "",
     location: "all",
-    bookingStatus: "all",
+    dateBy: "play",
   }));
   const [tab, setTab] = useState("all");
   const [page, setPage] = useState(1);
   const [sortDirection, setSortDirection] = useState("desc");
   const [detailBooking, setDetailBooking] = useState(null);
 
-  const { rows: yearBookings, loading, error, reload } = useRangeData(
-    fetchBookings,
-    `${currentYear}-01-01`,
-    `${currentYear}-12-31`,
+  // The list only loads the chosen date range; the cards come from exact server counts.
+  const listFrom = filters.from || `${currentYear}-01-01`;
+  const listTo = filters.to || `${currentYear}-12-31`;
+  const list = useRangeData(
+    filters.dateBy === "created" ? fetchBookingsByCreated : fetchBookings,
+    listFrom,
+    listTo,
   );
-  const locations = useMemo(() => uniqueLocations(yearBookings), [yearBookings]);
-  const todayBookings = useMemo(
-    () => yearBookings.filter((booking) => booking.playDate === today)
-      .sort((first, second) => playKey(first).localeCompare(playKey(second))),
-    [today, yearBookings],
-  );
+  const [summary, setSummary] = useState(null);
+  const [summaryAttempt, setSummaryAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchBookingSummary(controller.signal)
+      .then(setSummary)
+      .catch(() => {});
+    return () => controller.abort();
+  }, [summaryAttempt]);
+  const { loading, error } = list;
+  const reload = () => {
+    list.reload();
+    setSummaryAttempt((value) => value + 1);
+  };
+  const locations = summary?.outlets || [];
 
   const filteredBookings = useMemo(() => {
     const search = filters.search.trim().toLowerCase();
-    return yearBookings.filter((booking) => {
-      const matchesPeriod = (!filters.from || booking.playDate >= filters.from)
-        && (!filters.to || booking.playDate <= filters.to);
-      const matchesSearch = !search
-        || booking.id.toLowerCase().includes(search)
-        || booking.customerName.toLowerCase().includes(search);
+    return list.rows.filter((booking) => {
+      const found = matchesSearch(search, booking.id, booking.customerName);
       const matchesLocation = filters.location === "all" || booking.location === filters.location;
-      const matchesStatus = filters.bookingStatus === "all" || booking.bookingStatus === filters.bookingStatus;
-      return matchesPeriod && matchesSearch && matchesLocation && matchesStatus;
+      return found && matchesLocation;
     });
-  }, [filters, yearBookings]);
+  }, [filters, list.rows]);
+  const truncated = list.total > list.rows.length;
 
-  const tabs = STATUS_TABS.map((item) => ({
-    ...item,
-    count: item.showCount ? filteredBookings.filter(item.match).length : undefined,
-  }));
-  const activeTab = STATUS_TABS.find((item) => item.id === tab) || STATUS_TABS[2];
-  const tabBookings = filteredBookings
-    .filter(activeTab.match)
-    .sort((first, second) => (sortDirection === "asc" ? 1 : -1) * playKey(first).localeCompare(playKey(second)));
-  const pageCount = Math.max(1, Math.ceil(tabBookings.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pageBookings = tabBookings.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const { tabs, visible } = statusView(filteredBookings, STATUS_TABS, tab);
+  const tabBookings = visible.sort(
+    (first, second) => (sortDirection === "asc" ? 1 : -1) * playKey(first).localeCompare(playKey(second)),
+  );
+  const { pageCount, currentPage, items: pageBookings } = pageView(tabBookings, page);
 
-  const thisMonth = monthRange(today, 0);
-  const lastMonth = monthRange(today, -1);
-  const countBetween = (from, to) => yearBookings
-    .filter((booking) => booking.playDate >= from && booking.playDate <= to).length;
-  // Month to date against the same days of last month, so a half-finished
-  // month is not compared with a full one.
-  const dayOfMonth = Number(today.slice(8, 10));
-  const lastMonthSameDay = shiftIsoDate(lastMonth.from, Math.min(dayOfMonth, Number(lastMonth.to.slice(8, 10))) - 1);
-  const monthTrend = percentChange(countBetween(thisMonth.from, today), countBetween(lastMonth.from, lastMonthSameDay));
-  const weekAgo = shiftIsoDate(today, -7);
-  const todayTrend = percentChange(todayBookings.length, countBetween(weekAgo, weekAgo));
-
-  const awaitingAmount = yearBookings
-    .filter((booking) => booking.paymentStatus === "unpaid")
-    .reduce((total, booking) => total + booking.amount, 0);
+  // Today against the same weekday last week.
+  const todayTrend = summary ? percentChange(summary.today, summary.same_day_last_week) : null;
 
   function updateFilters(update) {
     setFilters(update);
@@ -133,51 +143,55 @@ export default function BookingPage() {
 
   return (
     <section className="page-content list-page" aria-labelledby="booking-title">
-      <PageHeader
-        actionLabel="Ekspor booking"
-        id="booking-title"
-        onAction={exportBookings}
-        title="Booking"
-      />
+      <PageHeader actionLabel="Ekspor booking" id="booking-title" onAction={exportBookings} title="Booking" />
 
-      <DataState error={error} loading={loading && !yearBookings.length} onRetry={reload} />
+      <DataState error={error} loading={loading && !list.rows.length} onRetry={reload} />
 
-      <div className="metric-grid summary-grid" aria-label={`Ringkasan booking ${currentYear}`}>
-        <MetricCard
-          icon="calendar"
-          label={`Total booking ${currentYear}`}
-          size="large"
-          trend={monthTrend}
-          trendLabel="Booking bulan ini dibanding periode yang sama bulan lalu"
-          value={formatNumber(yearBookings.length)}
-        />
+      <div className="metric-grid summary-grid summary-grid--two" aria-label="Ringkasan booking">
         <MetricCard
           icon="today"
           label="Booking hari ini"
           size="large"
+          note={
+            summary
+              ? `${formatNumber(summary.today_waiting)} belum check-in · ${formatNumber(summary.today_playing)} sedang main · ${formatNumber(summary.today_done)} selesai`
+              : undefined
+          }
           trend={todayTrend}
           trendLabel="Dibanding hari yang sama minggu lalu"
-          value={formatNumber(todayBookings.length)}
+          value={summary ? formatNumber(summary.today) : "–"}
         />
-        <MetricCard icon="wallet" label="Menunggu pembayaran" prefix="Rp" size="large" value={formatNumber(awaitingAmount)} />
+        <MetricCard
+          icon="progress"
+          label="Akan datang"
+          note="sudah dibayar, main mulai besok"
+          size="large"
+          value={summary ? formatNumber(summary.upcoming) : "–"}
+        />
       </div>
 
-      <section className="list-section list-section--card" aria-labelledby="booking-today-title">
-        <div className="list-section-heading">
-          <h2 id="booking-today-title">Booking hari ini</h2>
-          <span>{formatLongDate(today)}</span>
-        </div>
-        <BookingTable
-          bookings={todayBookings}
-          emptyText="Belum ada sesi bermain yang dijadwalkan untuk hari ini."
-          emptyTitle="Tidak ada booking hari ini"
-          onDetail={setDetailBooking}
-        />
-      </section>
-
       <section className="list-section list-section--card" aria-labelledby="booking-list-title">
-        <h2 className="visually-hidden" id="booking-list-title">Daftar booking {currentYear}</h2>
-        <BookingFilters filters={filters} locations={locations} onChange={updateFilters} presets={presets} year={currentYear} />
+        <div className="list-section-heading">
+          <h2 id="booking-list-title">Daftar booking</h2>
+          <span>
+            {list.total ? `${formatNumber(list.total)} booking · ` : ""}
+            menurut {filters.dateBy === "created" ? "tanggal pesan" : "tanggal main"}
+          </span>
+        </div>
+        <BookingFilters
+          filters={filters}
+          fixedOutlet={user?.outlet?.nama}
+          locations={locations}
+          onChange={updateFilters}
+          presets={presets}
+          year={currentYear}
+        />
+        {truncated && (
+          <p className="list-truncated" role="status">
+            Rentang ini berisi {formatNumber(list.total)} booking; yang ditampilkan{" "}
+            {formatNumber(list.rows.length)} terbaru. Persempit tanggal untuk melihat sisanya.
+          </p>
+        )}
         <StatusTabs label="Status booking" onChange={changeTab} tabs={tabs} value={tab} />
         <BookingTable
           bookings={pageBookings}
@@ -185,10 +199,19 @@ export default function BookingPage() {
           onSort={() => setSortDirection((current) => (current === "asc" ? "desc" : "asc"))}
           sortDirection={sortDirection}
         />
-        <Pagination label="Halaman daftar booking" onChange={setPage} page={currentPage} pageCount={pageCount} />
+        <Pagination
+          label="Halaman daftar booking"
+          onChange={setPage}
+          page={currentPage}
+          pageCount={pageCount}
+        />
       </section>
 
-      <BookingDetailDialog booking={detailBooking} onClose={() => setDetailBooking(null)} />
+      <BookingDetailDialog
+        booking={detailBooking}
+        onChanged={reload}
+        onClose={() => setDetailBooking(null)}
+      />
     </section>
   );
 }

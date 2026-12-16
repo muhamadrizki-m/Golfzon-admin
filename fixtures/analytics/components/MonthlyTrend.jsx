@@ -11,11 +11,18 @@ export default function MonthlyTrend() {
         <span className="section-meta">Mar–Okt</span>
       </div>
 
-      <div className="monthly-chart" role="img" aria-label="Grafik batang tren booking bulanan dari Maret sampai Oktober, data simulasi">
+      <div
+        className="monthly-chart"
+        role="img"
+        aria-label="Grafik batang tren booking bulanan dari Maret sampai Oktober, data simulasi"
+      >
         {monthlyTrend.map((item, index) => (
           <div className="month-bar-column" key={item.month}>
             <span className="month-bar-value">{item.bookings}</span>
-            <div className={`month-bar ${index === monthlyTrend.length - 1 ? "month-bar-current" : ""}`} style={{ height: `${item.bookings}%` }} />
+            <div
+              className={`month-bar ${index === monthlyTrend.length - 1 ? "month-bar-current" : ""}`}
+              style={{ height: `${item.bookings}%` }}
+            />
             <span className="month-bar-label">{item.month}</span>
           </div>
         ))}

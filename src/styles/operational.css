@@ -7,7 +7,10 @@
 }
 
 .booking-period-filters {
-  grid-template-columns: minmax(140px, .9fr) minmax(150px, 1fr) minmax(170px, 1.3fr) repeat(3, minmax(120px, 1fr));
+  grid-template-columns: minmax(140px, 0.9fr) minmax(150px, 1fr) minmax(170px, 1.3fr) repeat(
+      3,
+      minmax(120px, 1fr)
+    );
   margin-top: 4px;
 }
 
@@ -232,13 +235,13 @@
   font-size: 21px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
 .operational-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(235px, .9fr);
+  grid-template-columns: minmax(0, 1.7fr) minmax(235px, 0.9fr);
   gap: 18px;
   align-items: start;
 }
@@ -261,7 +264,7 @@
   color: var(--gz-ink);
   font-size: 15px;
   font-weight: 650;
-  letter-spacing: -.015em;
+  letter-spacing: -0.015em;
 }
 
 .section-heading p {
@@ -277,6 +280,7 @@
 }
 
 .table-scroll {
+  position: relative;
   overflow-x: auto;
   border-top: 1px solid var(--gz-line);
 }

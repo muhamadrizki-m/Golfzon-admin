@@ -6,11 +6,9 @@ export const IT_PAGES = [
   { id: "it-jabatan", key: "jabatan", label: "Jabatan & Hak Akses" },
   { id: "it-pelanggan", key: "pelanggan", label: "Akun Pelanggan" },
   { id: "it-outlet", key: "outlet", label: "Outlet" },
-  { id: "it-ruangan", key: "penawaran", label: "Data Ruangan" },
+  { id: "it-ruangan", key: "penawaran", label: "Ruangan & Unit" },
   { id: "it-unit", key: "unit", label: "Unit / Slot" },
   { id: "it-tipe-ruangan", key: "tipe_ruangan", label: "Jenis Ruangan" },
   { id: "it-tipe-alat", key: "tipe_alat", label: "Alat" },
   { id: "it-media", key: "media", label: "Media Situs" },
 ].map((page) => ({ ...page, menu: "it" }));
-
-export const MASTER_DATA_PAGES = IT_PAGES;

@@ -1,3 +1,4 @@
+import DeleteActions from "../../components/common/DeleteActions.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DataState from "../../components/common/DataState.jsx";
 import MetricCard from "../../components/common/MetricCard.jsx";
@@ -15,7 +16,12 @@ const TZ = "Asia/Jakarta";
 function formatUpdated(value) {
   if (!value) return "—";
   return new Date(value).toLocaleString("id-ID", {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TZ,
   });
 }
 
@@ -54,12 +60,15 @@ function useFaqs() {
 }
 
 function FaqEditor({ faq, categories, onClose, onSaved }) {
-  const [form, setForm] = useState(() => (faq
-    ? { category: faq.category, question: faq.question, answer: faq.answer, is_active: faq.is_active }
-    : EMPTY_FORM));
+  const [form, setForm] = useState(() =>
+    faq
+      ? { category: faq.category, question: faq.question, answer: faq.answer, is_active: faq.is_active }
+      : EMPTY_FORM,
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const changed = !faq || ["category", "question", "answer", "is_active"].some((key) => form[key] !== faq[key]);
+  const changed =
+    !faq || ["category", "question", "answer", "is_active"].some((key) => form[key] !== faq[key]);
 
   function update(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -101,12 +110,19 @@ function FaqEditor({ faq, categories, onClose, onSaved }) {
             value={form.category}
           />
           <datalist id="faq-category-options">
-            {categories.map((category) => <option key={category} value={category} />)}
+            {categories.map((category) => (
+              <option key={category} value={category} />
+            ))}
           </datalist>
         </label>
 
         <label className="faq-field">
-          <span>Pertanyaan <small>{form.question.length}/{LIMITS.question}</small></span>
+          <span>
+            Pertanyaan{" "}
+            <small>
+              {form.question.length}/{LIMITS.question}
+            </small>
+          </span>
           <input
             maxLength={LIMITS.question}
             onChange={(event) => update("question", event.target.value)}
@@ -117,7 +133,12 @@ function FaqEditor({ faq, categories, onClose, onSaved }) {
         </label>
 
         <label className="faq-field">
-          <span>Jawaban <small>{form.answer.length}/{LIMITS.answer}</small></span>
+          <span>
+            Jawaban{" "}
+            <small>
+              {form.answer.length}/{LIMITS.answer}
+            </small>
+          </span>
           <textarea
             maxLength={LIMITS.answer}
             onChange={(event) => update("answer", event.target.value)}
@@ -129,8 +150,14 @@ function FaqEditor({ faq, categories, onClose, onSaved }) {
         </label>
 
         <label className="faq-switch">
-          <input checked={form.is_active} onChange={(event) => update("is_active", event.target.checked)} type="checkbox" />
-          <span aria-hidden="true" className="faq-switch-track"><span /></span>
+          <input
+            checked={form.is_active}
+            onChange={(event) => update("is_active", event.target.checked)}
+            type="checkbox"
+          />
+          <span aria-hidden="true" className="faq-switch-track">
+            <span />
+          </span>
           <span>
             <b>Tampilkan di Help Desk</b>
             <small>Matikan untuk menyembunyikan FAQ dari pelanggan tanpa menghapusnya.</small>
@@ -145,11 +172,17 @@ function FaqEditor({ faq, categories, onClose, onSaved }) {
           </section>
         )}
 
-        {error && <p className="cs-error faq-form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="cs-error faq-form-error" role="alert">
+            {error}
+          </p>
+        )}
       </div>
 
       <footer className="faq-form-actions">
-        <button className="cs-action" disabled={saving} onClick={onClose} type="button">Batal</button>
+        <button className="cs-action" disabled={saving} onClick={onClose} type="button">
+          Batal
+        </button>
         <button className="cs-action cs-action--primary" disabled={saving || !changed} type="submit">
           {saving ? "Menyimpan…" : faq ? "Simpan perubahan" : "Tambah FAQ"}
         </button>
@@ -176,21 +209,19 @@ function DeleteConfirm({ faq, onClose, onDeleted, onHide }) {
 
   return (
     <div className="faq-confirm">
-      <p>FAQ berikut akan <b>dihapus permanen</b> dan tidak bisa dikembalikan:</p>
+      <p>
+        FAQ berikut akan <b>dihapus permanen</b> dan tidak bisa dikembalikan:
+      </p>
       <blockquote>{faq.question}</blockquote>
       {faq.is_active && (
         <p className="faq-confirm-hint">
           Hanya ingin menyembunyikannya dari pelanggan?{" "}
-          <button className="row-action-link" disabled={busy} onClick={() => onHide(faq)} type="button">Sembunyikan saja</button>
+          <button className="row-action-link" disabled={busy} onClick={() => onHide(faq)} type="button">
+            Sembunyikan saja
+          </button>
         </p>
       )}
-      {error && <p className="cs-error" role="alert">{error}</p>}
-      <footer className="faq-form-actions">
-        <button className="cs-action" disabled={busy} onClick={onClose} type="button">Batal</button>
-        <button className="cs-action faq-danger" disabled={busy} onClick={remove} type="button">
-          {busy ? "Menghapus…" : "Hapus permanen"}
-        </button>
-      </footer>
+      <DeleteActions busy={busy} error={error} onClose={onClose} remove={remove} />
     </div>
   );
 }
@@ -212,7 +243,10 @@ export default function FaqManagementPage() {
   }, [notice]);
 
   const all = useMemo(() => faqs || [], [faqs]);
-  const categories = useMemo(() => [...new Set(all.map((faq) => faq.category))].sort((a, b) => a.localeCompare(b, "id")), [all]);
+  const categories = useMemo(
+    () => [...new Set(all.map((faq) => faq.category))].sort((a, b) => a.localeCompare(b, "id")),
+    [all],
+  );
   const activeCount = all.filter((faq) => faq.is_active).length;
 
   const visible = useMemo(() => {
@@ -233,15 +267,20 @@ export default function FaqManagementPage() {
   }
 
   function upsert(saved) {
-    replace(all.some((faq) => faq.faq_id === saved.faq_id)
-      ? all.map((faq) => (faq.faq_id === saved.faq_id ? saved : faq))
-      : [...all, saved]);
+    replace(
+      all.some((faq) => faq.faq_id === saved.faq_id)
+        ? all.map((faq) => (faq.faq_id === saved.faq_id ? saved : faq))
+        : [...all, saved],
+    );
   }
 
   async function toggleActive(faq, nextActive = !faq.is_active) {
     setBusyId(faq.faq_id);
     try {
-      const { faq: saved } = await apiRequest(`${BASE}/${faq.faq_id}`, { method: "PATCH", body: { is_active: nextActive } });
+      const { faq: saved } = await apiRequest(`${BASE}/${faq.faq_id}`, {
+        method: "PATCH",
+        body: { is_active: nextActive },
+      });
       upsert(saved);
       show(nextActive ? "FAQ ditampilkan di Help Desk." : "FAQ disembunyikan dari Help Desk.");
     } catch (failure) {
@@ -254,7 +293,10 @@ export default function FaqManagementPage() {
   async function move(faq, direction) {
     setBusyId(faq.faq_id);
     try {
-      const { faqs: ordered } = await apiRequest(`${BASE}/${faq.faq_id}/move`, { method: "POST", body: { direction } });
+      const { faqs: ordered } = await apiRequest(`${BASE}/${faq.faq_id}/move`, {
+        method: "POST",
+        body: { direction },
+      });
       replace(ordered);
     } catch (failure) {
       show(failure.message, "error");
@@ -274,9 +316,15 @@ export default function FaqManagementPage() {
       <header className="list-page-header">
         <div>
           <h1 id="faq-title">Kelola FAQ</h1>
-          <p className="algo-page-description">Pertanyaan yang sering diajukan di halaman Help Desk pelanggan. Perubahan langsung tampil.</p>
+          <p className="algo-page-description">
+            Pertanyaan yang sering diajukan di halaman Help Desk pelanggan. Perubahan langsung tampil.
+          </p>
         </div>
-        <button className="cs-action cs-action--primary faq-add" onClick={() => setEditing("new")} type="button">
+        <button
+          className="cs-action cs-action--primary faq-add"
+          onClick={() => setEditing("new")}
+          type="button"
+        >
           <Icon path={ICONS.plus} />
           Tambah FAQ
         </button>
@@ -287,10 +335,34 @@ export default function FaqManagementPage() {
       {faqs && (
         <>
           <div className="metric-grid summary-grid algo-metrics cs-metrics">
-            <MetricCard icon="chat" label="Total FAQ" note="semua pertanyaan" size="large" value={formatNumber(all.length)} />
-            <MetricCard icon="check" label="Tampil" note="terlihat di Help Desk" size="large" value={formatNumber(activeCount)} />
-            <MetricCard icon="progress" label="Disembunyikan" note="tidak terlihat pelanggan" size="large" value={formatNumber(all.length - activeCount)} />
-            <MetricCard icon="inbox" label="Kategori" note={categories.slice(0, 3).join(", ") || "—"} size="large" value={formatNumber(categories.length)} />
+            <MetricCard
+              icon="chat"
+              label="Total FAQ"
+              note="semua pertanyaan"
+              size="large"
+              value={formatNumber(all.length)}
+            />
+            <MetricCard
+              icon="check"
+              label="Tampil"
+              note="terlihat di Help Desk"
+              size="large"
+              value={formatNumber(activeCount)}
+            />
+            <MetricCard
+              icon="progress"
+              label="Disembunyikan"
+              note="tidak terlihat pelanggan"
+              size="large"
+              value={formatNumber(all.length - activeCount)}
+            />
+            <MetricCard
+              icon="inbox"
+              label="Kategori"
+              note={categories.slice(0, 3).join(", ") || "—"}
+              size="large"
+              value={formatNumber(categories.length)}
+            />
           </div>
 
           <div className="list-section list-section--card cs-panel">
@@ -310,7 +382,11 @@ export default function FaqManagementPage() {
                   <span className="sr-only">Kategori</span>
                   <select onChange={(event) => setCategory(event.target.value)} value={category}>
                     <option value="">Semua kategori</option>
-                    {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+                    {categories.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
@@ -318,7 +394,12 @@ export default function FaqManagementPage() {
             </div>
 
             {notice && (
-              <p className={`faq-notice faq-notice--${notice.tone}`} role={notice.tone === "error" ? "alert" : "status"}>{notice.message}</p>
+              <p
+                className={`faq-notice faq-notice--${notice.tone}`}
+                role={notice.tone === "error" ? "alert" : "status"}
+              >
+                {notice.message}
+              </p>
             )}
 
             {visible.length ? (
@@ -326,12 +407,16 @@ export default function FaqManagementPage() {
                 <table aria-label="Daftar FAQ" className="data-table list-table faq-table">
                   <thead>
                     <tr>
-                      <th className="faq-col-order" scope="col">Urutan</th>
+                      <th className="faq-col-order" scope="col">
+                        Urutan
+                      </th>
                       <th scope="col">Pertanyaan &amp; jawaban</th>
                       <th scope="col">Kategori</th>
                       <th scope="col">Tampil</th>
                       <th scope="col">Diperbarui</th>
-                      <th className="cs-table-action" scope="col">Aksi</th>
+                      <th className="cs-table-action" scope="col">
+                        Aksi
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -348,7 +433,11 @@ export default function FaqManagementPage() {
                                   aria-label={`Naikkan: ${faq.question}`}
                                   disabled={!canReorder || busyId !== null || position === 0}
                                   onClick={() => move(faq, "up")}
-                                  title={canReorder ? "Naikkan" : "Hapus pencarian dan filter untuk mengubah urutan"}
+                                  title={
+                                    canReorder
+                                      ? "Naikkan"
+                                      : "Hapus pencarian dan filter untuk mengubah urutan"
+                                  }
                                   type="button"
                                 >
                                   <Icon path={ICONS.up} />
@@ -357,7 +446,11 @@ export default function FaqManagementPage() {
                                   aria-label={`Turunkan: ${faq.question}`}
                                   disabled={!canReorder || busyId !== null || position === all.length - 1}
                                   onClick={() => move(faq, "down")}
-                                  title={canReorder ? "Turunkan" : "Hapus pencarian dan filter untuk mengubah urutan"}
+                                  title={
+                                    canReorder
+                                      ? "Turunkan"
+                                      : "Hapus pencarian dan filter untuk mengubah urutan"
+                                  }
                                   type="button"
                                 >
                                   <Icon path={ICONS.down} />
@@ -369,7 +462,9 @@ export default function FaqManagementPage() {
                             <strong>{faq.question}</strong>
                             <span className="faq-answer-preview">{faq.answer}</span>
                           </td>
-                          <td><span className="faq-category">{faq.category}</span></td>
+                          <td>
+                            <span className="faq-category">{faq.category}</span>
+                          </td>
                           <td>
                             <label className="faq-switch faq-switch--compact">
                               <input
@@ -379,14 +474,28 @@ export default function FaqManagementPage() {
                                 onChange={() => toggleActive(faq)}
                                 type="checkbox"
                               />
-                              <span aria-hidden="true" className="faq-switch-track"><span /></span>
+                              <span aria-hidden="true" className="faq-switch-track">
+                                <span />
+                              </span>
                             </label>
                           </td>
                           <td className="cell-muted faq-col-date">{formatUpdated(faq.updated_at)}</td>
                           <td className="cs-table-action">
                             <div className="faq-row-actions">
-                              <button className="row-action-link" onClick={() => setEditing(faq)} type="button">Ubah</button>
-                              <button className="row-action-link faq-delete-link" onClick={() => setDeleting(faq)} type="button">Hapus</button>
+                              <button
+                                className="row-action-link"
+                                onClick={() => setEditing(faq)}
+                                type="button"
+                              >
+                                Ubah
+                              </button>
+                              <button
+                                className="row-action-link faq-delete-link"
+                                onClick={() => setDeleting(faq)}
+                                type="button"
+                              >
+                                Hapus
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -404,7 +513,11 @@ export default function FaqManagementPage() {
         </>
       )}
 
-      <Modal onClose={() => setEditing(null)} open={editing !== null} title={editing === "new" ? "Tambah FAQ" : "Ubah FAQ"}>
+      <Modal
+        onClose={() => setEditing(null)}
+        open={editing !== null}
+        title={editing === "new" ? "Tambah FAQ" : "Ubah FAQ"}
+      >
         {editing !== null && (
           <FaqEditor
             categories={categories}

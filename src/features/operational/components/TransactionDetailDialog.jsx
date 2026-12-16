@@ -30,7 +30,12 @@ export default function TransactionDetailDialog({ transaction, onClose, onBookin
     >
       {transaction && (
         <div className="booking-detail-dialog-body">
-          <button aria-label="Tutup detail transaksi" className="dialog-close" onClick={onClose} type="button">
+          <button
+            aria-label="Tutup detail transaksi"
+            className="dialog-close"
+            onClick={onClose}
+            type="button"
+          >
             <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
               <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
             </svg>
@@ -43,15 +48,46 @@ export default function TransactionDetailDialog({ transaction, onClose, onBookin
               <StatusBadge label={paymentStatusLabels[transaction.status]} status={transaction.status} />
             </div>
             <dl className="detail-list">
-              <div><dt>Booking</dt><dd>{transaction.bookingId}</dd></div>
-              {transaction.providerId && <div><dt>ID Midtrans</dt><dd>{transaction.providerId}</dd></div>}
-              <div><dt>Pelanggan</dt><dd>{transaction.customerName}</dd></div>
-              <div><dt>Lokasi</dt><dd>{transaction.location}</dd></div>
-              <div><dt>Ruang</dt><dd>{transaction.room}</dd></div>
-              <div><dt>Metode</dt><dd>{transaction.method}</dd></div>
-              <div><dt>Dibuat</dt><dd>{formatDateTime(transaction.createdAt)}</dd></div>
-              <div><dt>Dibayar</dt><dd>{formatDateTime(transaction.paidAt)}</dd></div>
-              {transaction.status !== "paid" && transaction.expiresAt && <div><dt>Kedaluwarsa</dt><dd>{formatDateTime(transaction.expiresAt)}</dd></div>}
+              <div>
+                <dt>Booking</dt>
+                <dd>{transaction.bookingId}</dd>
+              </div>
+              {transaction.providerId && (
+                <div>
+                  <dt>ID Midtrans</dt>
+                  <dd>{transaction.providerId}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Pelanggan</dt>
+                <dd>{transaction.customerName}</dd>
+              </div>
+              <div>
+                <dt>Lokasi</dt>
+                <dd>{transaction.location}</dd>
+              </div>
+              <div>
+                <dt>Ruang</dt>
+                <dd>{transaction.room}</dd>
+              </div>
+              <div>
+                <dt>Metode</dt>
+                <dd>{transaction.method}</dd>
+              </div>
+              <div>
+                <dt>Dibuat</dt>
+                <dd>{formatDateTime(transaction.createdAt)}</dd>
+              </div>
+              <div>
+                <dt>Dibayar</dt>
+                <dd>{formatDateTime(transaction.paidAt)}</dd>
+              </div>
+              {transaction.status !== "paid" && transaction.expiresAt && (
+                <div>
+                  <dt>Kedaluwarsa</dt>
+                  <dd>{formatDateTime(transaction.expiresAt)}</dd>
+                </div>
+              )}
             </dl>
             <button className="detail-secondary-action" onClick={() => onBooking(transaction)} type="button">
               Lihat booking {transaction.bookingId}

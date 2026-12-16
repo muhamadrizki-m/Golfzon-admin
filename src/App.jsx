@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { navigationFor, readPage, navigate } from "./navigation.js";
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import {
   AnalyticsSummaryPage,
@@ -9,37 +10,51 @@ import {
 import LoginPage, { ChangePasswordPage } from "./features/auth/LoginPage.jsx";
 import BookingPage from "./features/operational/BookingPage.jsx";
 import PaymentPage from "./features/operational/PaymentPage.jsx";
-import CustomerServicePage, { MyTicketsPage } from "./features/support/CustomerServicePage.jsx";
+import CheckInPage from "./features/operational/CheckInPage.jsx";
+import CustomerServicePage from "./features/support/CustomerServicePage.jsx";
 import ReplyFormatsPage from "./features/support/ReplyFormatsPage.jsx";
 import FaqManagementPage from "./features/support/FaqManagementPage.jsx";
 import MasterDataPage from "./features/it/MasterDataPage.jsx";
 import RoomPricesPage from "./features/facility/RoomPricesPage.jsx";
-import { MASTER_DATA_PAGES } from "./features/it/masterDataPages.js";
+import RoomSlotsPage from "./features/facility/RoomSlotsPage.jsx";
+import { IT_PAGES } from "./features/it/masterDataPages.js";
 import { apiRequest, UNAUTHORIZED_EVENT } from "./services/apiClient.js";
 
 const PAGES = {
   "operasional-booking": { Component: BookingPage, menu: "operasional" },
   "operasional-payment": { Component: PaymentPage, menu: "operasional" },
+  "operasional-checkin": { Component: CheckInPage, menu: "operasional" },
   analitik: { Component: AnalyticsSummaryPage, menu: "analitik" },
   "analitik-prediksi": { Component: PredictionPage, menu: "analitik" },
   "analitik-segmentasi": { Component: SegmentsPage, menu: "analitik" },
-  "analitik-evaluasi": { Component: EvaluationPage, menu: "analitik" },
   "cs-monitoring": { Component: CustomerServicePage, menu: "cs" },
-  "cs-my-tickets": { Component: MyTicketsPage, menu: "cs" },
+  "cs-my-tickets": { Component: CustomerServicePage, menu: "cs", props: { onlyMyClaims: true } },
   "cs-format": { Component: ReplyFormatsPage, menu: "cs" },
   "cs-faq": { Component: FaqManagementPage, menu: "cs" },
   "fas-ruangan": { Component: RoomPricesPage, menu: "fasilitas" },
+  "fas-slot": { Component: RoomSlotsPage, menu: "fasilitas" },
   // IT Operation: one master-data CRUD page per submenu.
-  ...Object.fromEntries(MASTER_DATA_PAGES.map((page) => [page.id, {
-    Component: function MasterDataSubPage(props) {
-      return <MasterDataPage entityKey={page.key} {...props} />;
-    },
-    menu: page.menu,
-  }])),
+  ...Object.fromEntries(
+    IT_PAGES.map((page) => [
+      page.id,
+      {
+        Component: function MasterDataSubPage(props) {
+          return <MasterDataPage entityKey={page.key} {...props} />;
+        },
+        menu: page.menu,
+      },
+    ]),
+  ),
+  "it-evaluasi-model": { Component: EvaluationPage, menu: "it" },
 };
 
 export default function App() {
-  const [activePage, setActivePage] = useState("operasional-booking");
+  const [activePage, setActivePage] = useState(readPage);
+  useEffect(() => {
+    const update = () => setActivePage(readPage());
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
   // undefined: still checking the session; null: signed out.
   const [user, setUser] = useState(undefined);
   const [sessionError, setSessionError] = useState("");
@@ -73,17 +88,26 @@ export default function App() {
   }
 
   if (user === undefined) {
-    return <main className="login-shell"><p className="login-hint">Memeriksa sesi…</p></main>;
+    return (
+      <main className="login-shell">
+        <p className="login-hint">Memeriksa sesi…</p>
+      </main>
+    );
   }
 
   if (!user) {
     return (
       <>
-        {sessionError && <p className="session-banner" role="alert">{sessionError}</p>}
-        <LoginPage onSignedIn={(signedInUser) => {
-          setSessionError("");
-          setUser(signedInUser);
-        }}
+        {sessionError && (
+          <p className="session-banner" role="alert">
+            {sessionError}
+          </p>
+        )}
+        <LoginPage
+          onSignedIn={(signedInUser) => {
+            setSessionError("");
+            setUser(signedInUser);
+          }}
         />
       </>
     );
@@ -97,12 +121,22 @@ export default function App() {
   const menus = user.jabatan?.akses_menu || [];
   const allowedPages = Object.keys(PAGES).filter((id) => menus.includes(PAGES[id].menu));
   const currentPage = allowedPages.includes(activePage) ? activePage : allowedPages[0];
+  const { parent, tabs } = navigationFor(currentPage, allowedPages);
   const ActivePage = currentPage ? PAGES[currentPage].Component : null;
 
   return (
-    <AdminLayout activePage={currentPage} menus={menus} onLogout={logout} onNavigate={setActivePage} user={user}>
+    <AdminLayout activePage={parent} menus={menus} onLogout={logout} onNavigate={navigate} user={user}>
+      {tabs.length > 1 && (
+        <nav className="page-content module-nav" aria-label="Tampilan modul">
+          {tabs.map(([id, label]) => (
+            <a key={id} href={`#${id}`} aria-current={currentPage === id ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      )}
       {ActivePage ? (
-        <ActivePage user={user} />
+        <ActivePage user={user} {...PAGES[currentPage].props} />
       ) : (
         <div className="data-state data-state--error">
           <strong>Belum ada menu untuk jabatan ini</strong>

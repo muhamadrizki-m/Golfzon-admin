@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "C:/Users/pc/Golfzon-Services", "run", "dev"],
       "port": 8000
+    },
+    {
+      "name": "analyst",
+      "runtimeExecutable": "C:/Users/pc/GolfzonAnalyst/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/Users/pc/OneDrive/ドキュメント/Golfzon-Admin/.claude/run_local_analyst.py"],
+      "port": 8002
     }
   ]
 }

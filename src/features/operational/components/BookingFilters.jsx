@@ -1,46 +1,54 @@
 import DateRangePicker from "../../../components/common/DateRangePicker.jsx";
+import LocationField from "./LocationField.jsx";
 
-export default function BookingFilters({ filters, onChange, year, presets, locations = [] }) {
+export default function BookingFilters({
+  filters,
+  onChange,
+  year,
+  presets,
+  locations = [],
+  fixedOutlet = null,
+}) {
   function updateFilter(event) {
     const { name, value } = event.target;
     onChange((current) => ({ ...current, [name]: value }));
   }
 
+  const dateLabel = filters.dateBy === "created" ? "Tanggal pesan" : "Tanggal main";
+
   return (
-    <div className="list-filters" aria-label="Filter daftar booking">
-      <label className="filter-field">
-        <span className="filter-label">Lokasi</span>
-        <select aria-label="Lokasi" name="location" onChange={updateFilter} value={filters.location}>
-          <option value="all">Semua lokasi</option>
-          {locations.map((location) => (
-            <option key={location} value={location}>{location}</option>
-          ))}
-        </select>
-      </label>
+    <div className="list-filters list-filters--four" aria-label="Filter daftar booking">
+      <LocationField
+        fixedOutlet={fixedOutlet}
+        locations={locations}
+        onChange={updateFilter}
+        value={filters.location}
+      />
 
       <label className="filter-field">
-        <span className="filter-label">Status booking</span>
-        <select aria-label="Status booking" name="bookingStatus" onChange={updateFilter} value={filters.bookingStatus}>
-          <option value="all">Semua status</option>
-          <option value="confirmed">Terkonfirmasi</option>
-          <option value="pending">Menunggu</option>
-          <option value="completed">Selesai</option>
-          <option value="cancelled">Dibatalkan</option>
-          <option value="no_show">Tidak hadir</option>
+        <span className="filter-label">Filter tanggal</span>
+        <select
+          aria-label="Filter tanggal berdasarkan"
+          name="dateBy"
+          onChange={updateFilter}
+          value={filters.dateBy}
+        >
+          <option value="play">Tanggal main</option>
+          <option value="created">Tanggal pesan</option>
         </select>
       </label>
 
       <DateRangePicker
         allowWholeMonth
         from={filters.from}
-        fromLabel="Tanggal main dari"
+        fromLabel={`${dateLabel} dari`}
         max={`${year}-12-31`}
         min={`${year}-01-01`}
         onChange={(range) => onChange((current) => ({ ...current, ...range }))}
         presets={presets}
         showLabels
         to={filters.to}
-        toLabel="Tanggal main sampai"
+        toLabel={`${dateLabel} sampai`}
       />
 
       <label className="filter-field">

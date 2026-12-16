@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 
 const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const monthFormatter = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
-const fieldFormatter = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+const fieldFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const pad = (value) => String(value).padStart(2, "0");
 const toIso = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
@@ -111,7 +116,11 @@ export default function DateRangePicker({
   const cells = buildCalendar(view.year, view.month);
   const previewTo = editing === "to" && from && hovered && hovered >= from ? hovered : to;
   const firstOfView = toIso(view.year, view.month, 1);
-  const lastOfView = toIso(view.year, view.month, new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate());
+  const lastOfView = toIso(
+    view.year,
+    view.month,
+    new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate(),
+  );
   const canGoBack = !min || firstOfView > min;
   const canGoForward = !max || lastOfView < max;
   const activePreset = presets.find((preset) => {
@@ -122,7 +131,11 @@ export default function DateRangePicker({
   return (
     <div className="date-range" ref={rootRef}>
       <div className="filter-field">
-        {showLabels && <span aria-hidden="true" className="filter-label">{fromLabel}</span>}
+        {showLabels && (
+          <span aria-hidden="true" className="filter-label">
+            {fromLabel}
+          </span>
+        )}
         <button
           aria-expanded={open && editing === "from"}
           aria-haspopup="dialog"
@@ -131,12 +144,20 @@ export default function DateRangePicker({
           onClick={() => openPicker("from")}
           type="button"
         >
-          <span className={from ? "date-range-value" : "date-range-placeholder"}>{from ? formatField(from) : fromLabel}</span>
-          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" /></svg>
+          <span className={from ? "date-range-value" : "date-range-placeholder"}>
+            {from ? formatField(from) : fromLabel}
+          </span>
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+          </svg>
         </button>
       </div>
       <div className="filter-field">
-        {showLabels && <span aria-hidden="true" className="filter-label">{toLabel}</span>}
+        {showLabels && (
+          <span aria-hidden="true" className="filter-label">
+            {toLabel}
+          </span>
+        )}
         <button
           aria-expanded={open && editing === "to"}
           aria-haspopup="dialog"
@@ -145,8 +166,12 @@ export default function DateRangePicker({
           onClick={() => openPicker("to")}
           type="button"
         >
-          <span className={to ? "date-range-value" : "date-range-placeholder"}>{to ? formatField(to) : toLabel}</span>
-          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" /></svg>
+          <span className={to ? "date-range-value" : "date-range-placeholder"}>
+            {to ? formatField(to) : toLabel}
+          </span>
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+          </svg>
         </button>
       </div>
 
@@ -157,7 +182,14 @@ export default function DateRangePicker({
           role="dialog"
         >
           <div className="calendar-header">
-            <button aria-label="Bulan sebelumnya" disabled={!canGoBack} onClick={() => shiftMonth(-1)} type="button">‹</button>
+            <button
+              aria-label="Bulan sebelumnya"
+              disabled={!canGoBack}
+              onClick={() => shiftMonth(-1)}
+              type="button"
+            >
+              ‹
+            </button>
             {allowWholeMonth ? (
               <button
                 className="calendar-title"
@@ -168,12 +200,25 @@ export default function DateRangePicker({
                 {monthFormatter.format(new Date(Date.UTC(view.year, view.month, 1)))}
               </button>
             ) : (
-              <strong className="calendar-title">{monthFormatter.format(new Date(Date.UTC(view.year, view.month, 1)))}</strong>
+              <strong className="calendar-title">
+                {monthFormatter.format(new Date(Date.UTC(view.year, view.month, 1)))}
+              </strong>
             )}
-            <button aria-label="Bulan berikutnya" disabled={!canGoForward} onClick={() => shiftMonth(1)} type="button">›</button>
+            <button
+              aria-label="Bulan berikutnya"
+              disabled={!canGoForward}
+              onClick={() => shiftMonth(1)}
+              type="button"
+            >
+              ›
+            </button>
           </div>
           <div className="calendar-grid" onMouseLeave={() => setHovered("")}>
-            {WEEKDAYS.map((weekday) => <span className="calendar-weekday" key={weekday}>{weekday}</span>)}
+            {WEEKDAYS.map((weekday) => (
+              <span className="calendar-weekday" key={weekday}>
+                {weekday}
+              </span>
+            ))}
             {cells.map((cell) => {
               const inRange = from && previewTo && cell.iso >= from && cell.iso <= previewTo;
               const isEdge = cell.iso === from || cell.iso === previewTo;
@@ -184,7 +229,9 @@ export default function DateRangePicker({
                 cell.iso === from ? "is-range-start" : "",
                 cell.iso === previewTo ? "is-range-end" : "",
                 isEdge ? "is-edge" : "",
-              ].filter(Boolean).join(" ");
+              ]
+                .filter(Boolean)
+                .join(" ");
               return (
                 <button
                   aria-label={formatField(cell.iso)}

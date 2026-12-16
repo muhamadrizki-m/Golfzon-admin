@@ -2,9 +2,14 @@ import { useEffect, useRef } from "react";
 import { useBookingDetail } from "../data/operationalApi.js";
 import BookingDetail from "./BookingDetail.jsx";
 
-export default function BookingDetailDialog({ booking: selectedBooking, onClose }) {
+export default function BookingDetailDialog({ booking: selectedBooking, onClose, onChanged }) {
   const dialogRef = useRef(null);
-  const booking = useBookingDetail(selectedBooking);
+  const [booking, setBooking] = useBookingDetail(selectedBooking);
+
+  function handleUpdated(updated) {
+    setBooking(updated);
+    onChanged?.();
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -30,17 +35,12 @@ export default function BookingDetailDialog({ booking: selectedBooking, onClose 
     >
       {booking && (
         <div className="booking-detail-dialog-body">
-          <button
-            aria-label="Tutup detail booking"
-            className="dialog-close"
-            onClick={onClose}
-            type="button"
-          >
+          <button aria-label="Tutup detail booking" className="dialog-close" onClick={onClose} type="button">
             <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
               <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
             </svg>
           </button>
-          <BookingDetail booking={booking} />
+          <BookingDetail booking={booking} onUpdated={handleUpdated} />
         </div>
       )}
     </dialog>
