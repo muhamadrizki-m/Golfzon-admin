@@ -6,6 +6,177 @@
   margin: 16px 0;
 }
 
+.booking-period-filters {
+  grid-template-columns: minmax(140px, .9fr) minmax(150px, 1fr) minmax(170px, 1.3fr) repeat(3, minmax(120px, 1fr));
+  margin-top: 4px;
+}
+
+.segmented-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 37px;
+  padding: 3px;
+  border: 1px solid #cbd5cd;
+  border-radius: 5px;
+  background: var(--gz-paper);
+}
+
+.segmented-control button {
+  border: 0;
+  border-radius: 3px;
+  color: var(--gz-muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.segmented-control button[aria-pressed="true"] {
+  color: var(--gz-paper);
+  background: var(--gz-green);
+}
+
+.metric-grid.booking-summary-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+.booking-today-section {
+  margin: 18px 0 22px;
+  padding: 14px 16px 6px;
+  border: 1px solid var(--gz-line);
+  border-radius: 8px;
+  background: var(--gz-paper);
+}
+
+.booking-today-section .table-scroll {
+  border-top-color: var(--gz-line);
+}
+
+.today-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.today-summary span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--gz-muted);
+  background: #eef1ea;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.today-summary strong {
+  color: var(--gz-ink);
+  font-weight: 700;
+}
+
+.booking-list-heading {
+  margin-bottom: 0;
+}
+
+.booking-id {
+  display: block;
+  color: #315b4a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.table-action-heading,
+.table-action {
+  position: sticky;
+  right: 0;
+  width: 1%;
+  background: var(--gz-cream);
+  box-shadow: -10px 0 12px -10px rgb(23 41 42 / 25%);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.booking-today-section .table-action-heading,
+.booking-today-section .table-action {
+  background: var(--gz-paper);
+}
+
+.booking-today-section .booking-table {
+  min-width: 660px;
+}
+
+.table-action-button {
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 1px solid #b9c7bd;
+  border-radius: 999px;
+  color: #315b4a;
+  background: var(--gz-paper);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.table-action-button:hover {
+  border-color: var(--gz-green);
+  color: var(--gz-paper);
+  background: var(--gz-green);
+}
+
+.booking-detail-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: 0 24px 60px rgb(23 41 42 / 28%);
+}
+
+.booking-detail-dialog::backdrop {
+  background: rgb(23 41 42 / 45%);
+}
+
+.booking-detail-dialog-body {
+  position: relative;
+}
+
+.booking-detail-dialog .booking-detail {
+  padding: 18px 20px 20px;
+  border: 0;
+  border-radius: 10px;
+}
+
+.booking-detail-dialog .booking-detail h2 {
+  padding-right: 36px;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--gz-muted);
+  background: #eef1ea;
+}
+
+.dialog-close:hover {
+  color: var(--gz-ink);
+  background: var(--gz-sage);
+}
+
+.dialog-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.payment-filters {
+  grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(130px, 1fr));
+}
+
 .filter-field {
   display: grid;
   min-width: 0;
@@ -117,7 +288,7 @@
 }
 
 .booking-table {
-  min-width: 720px;
+  min-width: 760px;
 }
 
 .transaction-table {
@@ -334,7 +505,9 @@
 }
 
 @media (max-width: 1100px) {
-  .booking-filters {
+  .booking-filters,
+  .booking-period-filters,
+  .metric-grid.booking-summary-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -350,8 +523,17 @@
 }
 
 @media (max-width: 640px) {
-  .booking-filters {
+  .booking-filters,
+  .booking-period-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-today-section {
+    padding: 12px 12px 4px;
+  }
+
+  .booking-today-section .section-heading {
+    flex-direction: column;
   }
 
   .filter-search {
@@ -361,6 +543,10 @@
   .metric-grid {
     grid-template-columns: 1fr;
     gap: 7px;
+  }
+
+  .metric-grid.booking-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .metric-card {

@@ -1,43 +1,323 @@
-export default function AdminLayout({ activePage, onNavigate, children }) {
+import { useEffect, useState } from "react";
+import { IT_PAGES } from "../../features/it/masterDataPages.js";
+import { useSupportUnread } from "../../features/support/data/supportApi.js";
+
+function OperationalIcon() {
   return (
-    <div className="admin-shell">
+    <svg aria-hidden="true" className="sidebar-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="16" rx="2" stroke="currentColor" strokeWidth="1.8" width="14" x="5" y="4.5" />
+      <path d="M9 3.5h6v3H9z" fill="currentColor" />
+      <path d="M8.5 11h7M8.5 15h4.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function AnalyticsIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon" fill="none" viewBox="0 0 24 24">
+      <path d="M4.5 19.5h15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <rect fill="currentColor" height="7" rx="1" width="3" x="6" y="10.5" />
+      <rect fill="currentColor" height="11" rx="1" width="3" x="10.5" y="6.5" />
+      <rect fill="currentColor" height="4.5" rx="1" width="3" x="15" y="13" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-chevron" fill="none" viewBox="0 0 24 24">
+      <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function BookingIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="15" rx="2" stroke="currentColor" strokeWidth="1.8" width="16" x="4" y="5.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function PaymentIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="13" rx="2" stroke="currentColor" strokeWidth="1.8" width="17" x="3.5" y="5.5" />
+      <path d="M3.5 10h17M7 15h3.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function FormatIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="16" rx="2" stroke="currentColor" strokeWidth="1.8" width="14" x="5" y="4" />
+      <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function FaqIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <circle cx="12" cy="16.8" fill="currentColor" r="1" />
+    </svg>
+  );
+}
+
+function ItOperationIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="6" rx="1.5" stroke="currentColor" strokeWidth="1.8" width="16" x="4" y="4" />
+      <rect height="6" rx="1.5" stroke="currentColor" strokeWidth="1.8" width="16" x="4" y="14" />
+      <path d="M7.5 7h.01M7.5 17h.01" stroke="currentColor" strokeLinecap="round" strokeWidth="2.6" />
+    </svg>
+  );
+}
+
+function FacilityIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon" fill="none" viewBox="0 0 24 24">
+      <path d="M4 20V9.5L12 4l8 5.5V20" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
+      <path d="M9 20v-5.5h6V20M3 20h18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function DataTableIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="15" rx="2" stroke="currentColor" strokeWidth="1.8" width="16" x="4" y="4.5" />
+      <path d="M4 9.5h16M10 9.5v10" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function SummaryIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="15" rx="2" stroke="currentColor" strokeWidth="1.8" width="16" x="4" y="4.5" />
+      <path d="M8 15v-3M12 15V9M16 15v-5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function AlgorithmIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <circle cx="6" cy="6.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="18" cy="6.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="17.5" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 7.8 10.6 15.6M16 7.8l-2.6 7.8M8.2 6.5h7.6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function PredictionIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <path d="M4 18.5 9 13l3.5 3L20 7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+      <path d="M15.5 7.5H20V12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function EvaluationIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <rect height="16" rx="2" stroke="currentColor" strokeWidth="1.8" width="14" x="5" y="4" />
+      <path d="m8.5 12 2.2 2.2 4.8-4.7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function SupportIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon" fill="none" viewBox="0 0 24 24">
+      <path d="M5 13v-1.5a7 7 0 0 1 14 0V13" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+      <rect height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.8" width="3.5" x="3.5" y="12" />
+      <rect height="5.5" rx="1.5" stroke="currentColor" strokeWidth="1.8" width="3.5" x="17" y="12" />
+      <path d="M19 17.5c0 1.6-1.6 2.5-4.5 2.5H13" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg aria-hidden="true" className="sidebar-icon sidebar-sub-icon" fill="none" viewBox="0 0 24 24">
+      <path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5a1.5 1.5 0 0 1-1.5-1.5z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
+      <path d="M8.5 9.5h7M8.5 12.5h4.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function CollapseIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="m14.5 6.5-5.5 5.5 5.5 5.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" />
+    </svg>
+  );
+}
+
+// Sidebar groups; `menu` matches m_jabatan.akses_menu.
+const NAV_GROUPS = [
+  {
+    id: "operasional",
+    label: "Operasional",
+    Icon: OperationalIcon,
+    pages: [
+      { id: "operasional-booking", label: "Booking", Icon: BookingIcon },
+      { id: "operasional-payment", label: "Payment", Icon: PaymentIcon },
+    ],
+  },
+  {
+    id: "analitik",
+    label: "Analitik",
+    Icon: AnalyticsIcon,
+    pages: [
+      { id: "analitik", label: "Ringkasan", Icon: SummaryIcon },
+      { id: "analitik-prediksi", label: "Prediksi Keterisian", Icon: PredictionIcon },
+      { id: "analitik-segmentasi", label: "Segmentasi Pelanggan", Icon: AlgorithmIcon },
+      { id: "analitik-evaluasi", label: "Evaluasi Model", Icon: EvaluationIcon },
+    ],
+  },
+  {
+    id: "cs",
+    label: "Customer Service",
+    Icon: SupportIcon,
+    pages: [
+      { id: "cs-monitoring", label: "Monitoring", Icon: SummaryIcon },
+      { id: "cs-my-tickets", label: "Tiket Saya", Icon: ChatIcon },
+      { id: "cs-format", label: "Format Balasan", Icon: FormatIcon },
+      { id: "cs-faq", label: "Kelola FAQ", Icon: FaqIcon },
+    ],
+  },
+  {
+    id: "fasilitas",
+    label: "Outlet & Fasilitas",
+    Icon: FacilityIcon,
+    pages: [{ id: "fas-ruangan", label: "Ruangan & Harga", Icon: DataTableIcon }],
+  },
+  {
+    id: "it",
+    label: "IT Operation",
+    Icon: ItOperationIcon,
+    pages: IT_PAGES.map((page) => ({ id: page.id, label: page.label, Icon: DataTableIcon })),
+  },
+];
+const COLLAPSED_KEY = "gz-admin-sidebar-collapsed";
+
+function UnreadBadge({ count }) {
+  if (!count) return null;
+  return (
+    <span className="sidebar-unread" title={`${count} pesan pelanggan belum dibaca`} aria-hidden="true">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
+export default function AdminLayout({ activePage, onNavigate, onLogout, user, menus = [], children }) {
+  const unread = useSupportUnread(menus.includes("cs"));
+  const groups = NAV_GROUPS.filter((group) => menus.includes(group.id));
+  const [openGroups, setOpenGroups] = useState(() => Object.fromEntries(NAV_GROUPS.map((group) => [group.id, true])));
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(COLLAPSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
+    } catch {
+      // Storage may be unavailable (private mode); the toggle still works.
+    }
+  }, [collapsed]);
+
+
+  return (
+    <div className={`admin-shell${collapsed ? " is-collapsed" : ""}`}>
       <aside className="admin-sidebar" aria-label="Navigasi GOLFZON Admin">
-        <div className="admin-brand">
+        <div className="admin-brand" title="GOLFZON Admin">
+          <span aria-hidden="true" className="admin-brand-mark">G</span>
           <span className="admin-brand-name">GOLFZON</span>
           <span className="admin-brand-caption">ADMIN</span>
         </div>
 
-        <p className="sidebar-heading">Dashboard</p>
+        <button
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
+          className="sidebar-collapse"
+          onClick={() => setCollapsed((value) => !value)}
+          title={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
+          type="button"
+        >
+          <CollapseIcon />
+        </button>
+
         <nav className="sidebar-navigation" aria-label="Bagian dashboard">
-          <button
-            aria-current={activePage === "operasional" ? "page" : undefined}
-            className="sidebar-link"
-            onClick={() => onNavigate("operasional")}
-            type="button"
-          >
-            Operasional
-          </button>
-          <button
-            aria-current={activePage === "analitik" ? "page" : undefined}
-            className="sidebar-link"
-            onClick={() => onNavigate("analitik")}
-            type="button"
-          >
-            Analitik
-          </button>
+          {groups.map(({ id: groupId, label: groupLabel, Icon: GroupIcon, pages }) => {
+            const open = openGroups[groupId];
+            const active = pages.some((page) => page.id === activePage);
+            const groupUnread = groupId === "cs" && !open ? unread : 0;
+            return (
+              <div className={`sidebar-group${active ? " is-active" : ""}${open ? " is-open" : ""}`} key={groupId}>
+                <button
+                  aria-controls={`sidebar-${groupId}-pages`}
+                  aria-expanded={open}
+                  aria-label={groupUnread ? `${groupLabel}, ${groupUnread} pesan belum dibaca` : undefined}
+                  className="sidebar-link sidebar-group-toggle"
+                  onClick={() => setOpenGroups((current) => ({ ...current, [groupId]: !current[groupId] }))}
+                  title={groupLabel}
+                  type="button"
+                >
+                  <GroupIcon />
+                  <span className="sidebar-label">{groupLabel}</span>
+                  <UnreadBadge count={groupUnread} />
+                  <ChevronIcon />
+                </button>
+                {/* In the icon rail every sub page is shown as its own icon. */}
+                <div className="sidebar-subnav" hidden={!collapsed && !open} id={`sidebar-${groupId}-pages`}>
+                  {pages.map(({ id, label, Icon }) => {
+                    const pageUnread = id === "cs-monitoring" ? unread : 0;
+                    return (
+                      <button
+                        aria-current={activePage === id ? "page" : undefined}
+                        aria-label={pageUnread ? `${label}, ${pageUnread} pesan belum dibaca` : collapsed ? label : undefined}
+                        className="sidebar-link sidebar-sublink"
+                        key={id}
+                        onClick={() => onNavigate(id)}
+                        title={collapsed ? label : undefined}
+                        type="button"
+                      >
+                        <Icon />
+                        <span className="sidebar-label">{label}</span>
+                        <UnreadBadge count={pageUnread} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
-        <div className="sidebar-note">
-          <strong>Data belum terhubung</strong>
-          <p>Preview memakai data simulasi. API belum dipasang.</p>
-        </div>
+        {user && (
+          <div className="sidebar-note sidebar-account">
+            <strong>{user.nama || "Admin"}</strong>
+            <p>{user.jabatan?.nama || "Karyawan"} · NIK {user.nik}</p>
+            <p>{user.outlet?.nama || "Semua outlet"}</p>
+            <button className="sidebar-logout" onClick={onLogout} type="button">Keluar</button>
+          </div>
+        )}
       </aside>
 
       <main className="admin-main">
-        <header className="admin-topbar">
-          <p>GOLFZON Indonesia <span aria-hidden="true">/</span> Ruang admin</p>
-          <span className="admin-role"><span aria-hidden="true" />Admin</span>
-        </header>
         {children}
       </main>
     </div>

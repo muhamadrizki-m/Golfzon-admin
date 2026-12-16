@@ -1,62 +1,86 @@
-import { paymentStatusLabels } from "../data/mockOperationalData.js";
-import { formatDate, formatMoney, formatTime } from "../utils/dateAndMoney.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
+import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import { paymentStatusLabels } from "../data/statusLabels.js";
+import { formatMoney, formatShortDate } from "../utils/dateAndMoney.js";
 
-function getTransactionTime(transaction) {
+function getSettledTime(transaction) {
   if (transaction.status === "paid") return transaction.paidAt;
   if (transaction.status === "expired") return transaction.expiresAt;
   return null;
 }
 
-export default function TransactionsTable({ transactions }) {
-  return (
-    <section className="transactions-section" aria-labelledby="transactions-title">
-      <div className="section-heading">
-        <div>
-          <h2 id="transactions-title">Transaksi website</h2>
-          <p>Berisi transaksi yang dibuat melalui website. Semua baris adalah data contoh.</p>
-        </div>
-        <span className="section-meta">QRIS</span>
+export default function TransactionsTable({
+  transactions,
+  onDetail,
+  sortDirection = "desc",
+  onSort,
+}) {
+  if (transactions.length === 0) {
+    return (
+      <div className="empty-state">
+        <strong>Tidak ada transaksi yang cocok</strong>
+        <p>Ubah rentang tanggal, tab, atau filter untuk melihat data contoh lainnya.</p>
       </div>
+    );
+  }
 
-      <div className="table-scroll">
-        <table className="data-table transaction-table">
-          <thead>
-            <tr>
-              <th scope="col">Transaksi</th>
-              <th scope="col">Booking</th>
-              <th scope="col">Nominal</th>
-              <th scope="col">Waktu</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.map((transaction) => {
-              const dateValue = getTransactionTime(transaction);
-              return (
-                <tr key={transaction.id}>
-                  <td>{transaction.id}</td>
-                  <td>{transaction.bookingId}</td>
-                  <td>{formatMoney(transaction.amount)}</td>
-                  <td>
-                    {dateValue ? `${formatDate(dateValue)} · ${formatTime(dateValue)} WIB` : "Belum dibayar"}
-                  </td>
-                  <td>
-                    <span className={`status-label status-${transaction.status}`}>
-                      {paymentStatusLabels[transaction.status] || transaction.status}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-            {transactions.length === 0 && (
-              <tr><td className="table-empty" colSpan="5">Tidak ada transaksi contoh pada rentang ini.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      <p className="table-footnote">
-        Pembayaran berhasil memakai paid_at. Transaksi kedaluwarsa memakai expires_at sebagai acuan sementara, perlu dikonfirmasi backend.
-      </p>
-    </section>
+  return (
+    <div className="table-scroll">
+      <table className="data-table list-table transaction-table">
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col">Dibuat</th>
+            <th scope="col">Selesai</th>
+            <th aria-sort={sortDirection === "asc" ? "ascending" : "descending"} scope="col">
+              {onSort ? (
+                <button className="sort-button" onClick={onSort} type="button">
+                  ID transaksi
+                  <svg aria-hidden="true" className={`sort-chevron${sortDirection === "asc" ? " is-asc" : ""}`} fill="none" viewBox="0 0 24 24">
+                    <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+                  </svg>
+                </button>
+              ) : "ID transaksi"}
+            </th>
+            <th scope="col">Kode booking</th>
+            <th scope="col">Pelanggan</th>
+            <th scope="col">Nominal</th>
+            <th scope="col"><span className="visually-hidden">Aksi</span></th>
+            <th scope="col"><span className="visually-hidden">Salin</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {transactions.map((transaction) => {
+            const settled = getSettledTime(transaction);
+            return (
+              <tr key={transaction.id}>
+                <td>
+                  <StatusBadge label={paymentStatusLabels[transaction.status]} status={transaction.status} />
+                </td>
+                <td className="cell-muted">{formatShortDate(transaction.createdAt)}</td>
+                <td className="cell-strong">{settled ? formatShortDate(settled) : "—"}</td>
+                <td className="cell-muted">{transaction.id}</td>
+                <td className="cell-muted">{transaction.bookingId}</td>
+                <td>{transaction.customerName}</td>
+                <td className="cell-strong">{formatMoney(transaction.amount)}</td>
+                <td>
+                  <button
+                    aria-label={`Lihat detail transaksi ${transaction.id}`}
+                    className="row-action-link"
+                    onClick={() => onDetail(transaction)}
+                    type="button"
+                  >
+                    Lihat detail
+                  </button>
+                </td>
+                <td className="menu-cell">
+                  <CopyButton label={`Salin ID transaksi ${transaction.id}`} text={transaction.id} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -1,57 +1,90 @@
-import { bookingStatusLabels, paymentStatusLabels } from "../data/mockOperationalData.js";
-import { formatDate } from "../utils/dateAndMoney.js";
+import CopyButton from "../../../components/common/CopyButton.jsx";
+import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import { bookingStatusLabels, paymentStatusLabels } from "../data/statusLabels.js";
+import { formatMoney, formatShortDate } from "../utils/dateAndMoney.js";
 
-export default function BookingTable({ bookings, selectedId, onSelect }) {
+function SortChevron({ direction }) {
+  return (
+    <svg aria-hidden="true" className={`sort-chevron${direction === "asc" ? " is-asc" : ""}`} fill="none" viewBox="0 0 24 24">
+      <path d="m7 10 5 5 5-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+export default function BookingTable({
+  bookings,
+  onDetail,
+  sortDirection = "desc",
+  onSort,
+  emptyTitle = "Tidak ada booking yang cocok",
+  emptyText = "Ubah rentang tanggal, tab, atau filter untuk melihat data contoh lainnya.",
+}) {
   if (bookings.length === 0) {
     return (
       <div className="empty-state">
-        <strong>Tidak ada booking yang cocok</strong>
-        <p>Ubah rentang tanggal atau filter untuk melihat data contoh lainnya.</p>
+        <strong>{emptyTitle}</strong>
+        <p>{emptyText}</p>
       </div>
     );
   }
 
   return (
     <div className="table-scroll">
-      <table className="data-table booking-table">
+      <table className="data-table list-table booking-table">
         <thead>
           <tr>
-            <th scope="col">Booking</th>
+            <th scope="col">Status</th>
+            <th scope="col">Dipesan</th>
+            <th aria-sort={sortDirection === "asc" ? "ascending" : "descending"} scope="col">
+              {onSort ? (
+                <button className="sort-button" onClick={onSort} type="button">
+                  Tanggal main
+                  <SortChevron direction={sortDirection} />
+                </button>
+              ) : "Tanggal main"}
+            </th>
+            <th scope="col">Kode booking</th>
+            <th scope="col">Jam</th>
             <th scope="col">Pelanggan</th>
-            <th scope="col">Lokasi</th>
-            <th scope="col">Tanggal</th>
-            <th scope="col">Jam bermain</th>
-            <th scope="col">Pembayaran</th>
+            <th scope="col">Nominal</th>
+            <th scope="col"><span className="visually-hidden">Aksi</span></th>
+            <th scope="col"><span className="visually-hidden">Salin</span></th>
           </tr>
         </thead>
         <tbody>
-          {bookings.map((booking) => (
-            <tr className={selectedId === booking.id ? "selected-row" : ""} key={booking.id}>
-              <td>
-                <button
-                  aria-label={`Tampilkan detail booking ${booking.id}`}
-                  aria-pressed={selectedId === booking.id}
-                  className="booking-select"
-                  onClick={() => onSelect(booking.id)}
-                  type="button"
-                >
-                  {booking.id}
-                </button>
-                <span className="table-secondary">
-                  {bookingStatusLabels[booking.bookingStatus] || booking.bookingStatus}
-                </span>
-              </td>
-              <td>{booking.customerName}</td>
-              <td>{booking.location}</td>
-              <td>{formatDate(booking.playDate)}</td>
-              <td>{booking.startTime}–{booking.endTime} WIB</td>
-              <td>
-                <span className={`status-label status-${booking.paymentStatus}`}>
-                  {paymentStatusLabels[booking.paymentStatus] || booking.paymentStatus}
-                </span>
-              </td>
-            </tr>
-          ))}
+          {bookings.map((booking) => {
+            return (
+              <tr key={booking.id}>
+                <td>
+                  <StatusBadge label={bookingStatusLabels[booking.bookingStatus]} status={booking.bookingStatus} />
+                </td>
+                <td className="cell-muted">{formatShortDate(booking.bookedOn)}</td>
+                <td className="cell-strong">{formatShortDate(booking.playDate)}</td>
+                <td className="cell-muted">{booking.id}</td>
+                <td className="cell-muted">{booking.startTime}–{booking.endTime}</td>
+                <td>{booking.customerName}</td>
+                <td className="amount-cell">
+                  <span className="cell-strong">{formatMoney(booking.amount)}</span>
+                  <span className={`amount-sub payment-note--${booking.paymentStatus}`}>
+                    {paymentStatusLabels[booking.paymentStatus]}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    aria-label={`Lihat detail booking ${booking.id}`}
+                    className="row-action-link"
+                    onClick={() => onDetail(booking)}
+                    type="button"
+                  >
+                    Lihat detail
+                  </button>
+                </td>
+                <td className="menu-cell">
+                  <CopyButton label={`Salin kode booking ${booking.id}`} text={booking.id} />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

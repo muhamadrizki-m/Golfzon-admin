@@ -241,3 +241,749 @@
     gap: 7px;
   }
 }
+
+/* ---------- Hasil Algoritma ---------- */
+.algo-body {
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.metric-grid.summary-grid.algo-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.algo-metrics .metric-value {
+  flex-wrap: wrap;
+  line-height: 1.15;
+}
+
+.algo-section {
+  padding-bottom: 16px;
+}
+
+.algo-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(28 36 52 / 5%), 0 4px 14px rgb(28 36 52 / 5%);
+}
+
+.algo-filters .filter-field {
+  min-width: 180px;
+}
+
+.algo-empty {
+  margin: 4px 0 8px;
+  padding: 14px 16px;
+  border: 1px dashed #d6dbe3;
+  border-radius: 6px;
+  color: var(--list-ink, #1c2434);
+  background: #f8f9fb;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.algo-text {
+  margin: 0 0 12px;
+  color: var(--list-ink, #1c2434);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.algo-muted {
+  margin-top: 12px;
+  color: var(--tone-neutral);
+}
+
+.algo-subtitle {
+  margin: 14px 0 8px;
+  color: var(--list-ink, #1c2434);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.algo-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.algo-table td.is-numeric,
+.algo-table th.is-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.algo-table tbody tr.is-highlighted td {
+  background: #eef3fb;
+}
+
+/* Hourly prediction chart */
+.algo-hourly {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  align-items: end;
+  height: 210px;
+  margin: 6px 0 18px;
+  padding: 0 2px;
+}
+
+.algo-hour {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  height: 100%;
+  text-align: center;
+}
+
+.algo-hour-value {
+  color: var(--list-ink, #1c2434);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.algo-hour-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+  background: #f1f3f6;
+}
+
+.algo-hour-bar {
+  width: 100%;
+  border-radius: 4px;
+  opacity: 0.8;
+  transition: height 0.25s ease;
+}
+
+.algo-hour.is-selected .algo-hour-bar {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #1c2434 inset;
+}
+
+.algo-hour-label {
+  color: var(--tone-neutral);
+  font-size: 12px;
+}
+
+.algo-hour.is-selected .algo-hour-label,
+.algo-hour.is-selected .algo-hour-value {
+  color: #1c2434;
+  font-weight: 700;
+}
+
+.algo-hour-bar.tone-success { background: var(--tone-success); }
+.algo-hour-bar.tone-warning { background: var(--tone-warning); }
+.algo-hour-bar.tone-danger { background: var(--tone-danger); }
+
+.algo-pill {
+  display: inline-block;
+  min-width: 72px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.algo-pill.tone-success { background: var(--tone-success); }
+.algo-pill.tone-warning { background: var(--tone-warning); }
+.algo-pill.tone-danger { background: var(--tone-danger); }
+
+.algo-pill--inline {
+  min-width: 0;
+  margin-left: 8px;
+  vertical-align: 1px;
+}
+
+.algo-inline-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 150px;
+}
+
+.algo-inline-bar > span {
+  display: inline-block;
+  max-width: 80px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tone-info);
+  opacity: 0.7;
+  flex: 0 0 auto;
+}
+
+.algo-code {
+  color: #4b5565;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Feature list */
+.algo-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.algo-features li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #e2e6ec;
+  border-radius: 6px;
+  background: #fafbfc;
+  font-size: 13px;
+}
+
+.algo-features code {
+  color: var(--tone-neutral);
+  font-size: 11px;
+}
+
+/* Clustering */
+.algo-segment-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.algo-segment-card {
+  padding: 14px 16px;
+  border: 1px solid #e2e6ec;
+  border-top: 3px solid var(--tone-info);
+  border-radius: 6px;
+}
+
+.algo-segment-card:nth-child(2) { border-top-color: var(--tone-success); }
+.algo-segment-card:nth-child(3) { border-top-color: var(--tone-warning); }
+
+.algo-segment-cluster {
+  color: var(--tone-neutral);
+  font-size: 12px;
+}
+
+.algo-segment-card h3 {
+  margin: 2px 0 6px;
+  color: #1c2434;
+  font-size: 16px;
+}
+
+.algo-segment-share {
+  margin: 0 0 10px;
+  color: #1c2434;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.algo-segment-share span {
+  color: var(--tone-neutral);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.algo-segment-card dl,
+.algo-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.algo-segment-card dl div,
+.algo-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.algo-segment-card dt,
+.algo-facts span {
+  color: var(--tone-neutral);
+}
+
+.algo-segment-card dd {
+  margin: 0;
+  color: #1c2434;
+  font-weight: 600;
+}
+
+.algo-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin-bottom: 14px;
+}
+
+.algo-facts div {
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f6f7f9;
+}
+
+.algo-facts strong {
+  color: #1c2434;
+  font-size: 15px;
+}
+
+@media (max-width: 1100px) {
+  .algo-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .algo-split,
+  .algo-segment-cards,
+  .algo-metrics,
+  .algo-facts {
+    grid-template-columns: 1fr;
+  }
+  .algo-hourly {
+    overflow-x: auto;
+    grid-auto-columns: 34px;
+  }
+}
+
+.algo-source {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #e8ecf2;
+}
+
+.algo-source button {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  color: #1c2434;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.algo-source button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--gz-accent, #4a72bd);
+}
+
+.algo-chart {
+  margin: 0 0 8px;
+}
+
+.algo-bars {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.algo-bar-group {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  min-width: 0;
+}
+
+.algo-bar-stack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  border-bottom: 1px solid #d9dee6;
+}
+
+.algo-bar {
+  flex: 1 1 0;
+  max-width: 34px;
+  min-height: 1px;
+  border-radius: 3px 3px 0 0;
+  opacity: 0.85;
+}
+
+.algo-bar:hover {
+  opacity: 1;
+}
+
+.algo-bar-label {
+  overflow: hidden;
+  color: #4b5565;
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.algo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  color: #1c2434;
+  font-size: 12px;
+}
+
+.algo-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.algo-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.algo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.algo-grid {
+  stroke: #e6e9ee;
+  stroke-width: 1;
+}
+
+.algo-axis {
+  fill: #6b7482;
+  font-size: 11px;
+}
+
+.algo-caption {
+  margin-top: 6px;
+  color: var(--tone-neutral);
+  font-size: 12px;
+}
+
+.algo-advice {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f4;
+  color: #1c2434;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.algo-split > .algo-section {
+  min-width: 0;
+}
+
+.algo-page .list-page-header {
+  align-items: flex-start;
+}
+
+.algo-page-description {
+  margin: 4px 0 0;
+  color: #4b5565;
+  font-size: 14px;
+}
+
+.algo-page .algo-body {
+  margin-top: 4px;
+}
+
+/* Streamlit-style prediction hero */
+.algo-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.algo-hero-card {
+  padding: 20px 22px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(28 36 52 / 5%), 0 4px 14px rgb(28 36 52 / 5%);
+}
+
+.algo-hero-context {
+  margin: 0 0 6px;
+  color: #4b5565;
+  font-size: 14px;
+}
+
+.algo-hero-value {
+  margin: 0 0 6px;
+  color: #1c2434;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.algo-hero-sub {
+  margin: 8px 0 12px;
+  color: #1c2434;
+  font-size: 14px;
+}
+
+.algo-hero-card .algo-pill {
+  margin-bottom: 2px;
+}
+
+.algo-gauge-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.algo-gauge {
+  width: 100%;
+  max-width: 300px;
+}
+
+.algo-gauge-value {
+  fill: #1c2434;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.algo-note {
+  margin: -6px 0 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: #2c4a7e;
+  background: #e8eef8;
+  font-size: 13px;
+}
+
+.algo-day-revenue {
+  display: inline-grid;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #f6f7f9;
+}
+
+.algo-day-revenue span,
+.algo-day-revenue small {
+  color: #4b5565;
+  font-size: 12px;
+}
+
+.algo-day-revenue strong {
+  color: #1c2434;
+  font-size: 20px;
+}
+
+.algo-split--narrow-left {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+}
+
+.algo-donut {
+  display: grid;
+  justify-items: center;
+}
+
+.algo-donut .algo-svg {
+  max-width: 230px;
+}
+
+.algo-donut-total {
+  fill: #1c2434;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.algo-legend--column {
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.algo-legend b {
+  margin-left: auto;
+  padding-left: 12px;
+}
+
+@media (max-width: 900px) {
+  .algo-hero,
+  .algo-split--narrow-left {
+    grid-template-columns: 1fr;
+  }
+}
+
+.algo-body > .metric-grid.summary-grid.algo-metrics {
+  margin: 0;
+}
+
+.algo-metrics.metric-grid .metric-card--large .metric-value {
+  font-size: clamp(20px, 1.9vw, 28px);
+}
+
+/* ---------- Tidy-up pass ---------- */
+.algo-body {
+  gap: 16px;
+}
+
+.algo-body > .list-section,
+.algo-split > .list-section,
+.algo-body > .metric-grid {
+  margin: 0;
+}
+
+.algo-split {
+  align-items: stretch;
+  gap: 16px;
+}
+
+.algo-section {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 18px;
+}
+
+.algo-section .list-section-heading {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.algo-section .list-section-heading h2 {
+  font-size: 15px;
+}
+
+.algo-section .list-section-heading span {
+  color: #6b7482;
+  font-size: 13px;
+}
+
+.algo-section .algo-chart {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+/* Bar chart with axis */
+.algo-bars-frame {
+  position: relative;
+  display: flex;
+  padding: 18px 0 0 56px;
+}
+
+.algo-bars-axis {
+  position: absolute;
+  inset: 18px 0 22px 56px;
+  pointer-events: none;
+}
+
+.algo-bars-axis span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #e6e9ee;
+}
+
+.algo-bars-axis em {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -8px;
+  color: #6b7482;
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.algo-bars {
+  position: relative;
+  flex: 1;
+  padding-top: 0;
+}
+
+.algo-bar-stack {
+  border-bottom: 1px solid #cfd5de;
+}
+
+.algo-bar {
+  position: relative;
+  max-width: 40px;
+}
+
+.algo-bar b {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #1c2434;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Prediction */
+.algo-hour.is-selected .algo-hour-bar {
+  box-shadow: 0 0 0 2px #fff inset, 0 0 0 2px #1c2434;
+}
+
+.algo-details {
+  margin-top: 14px;
+  border-top: 1px solid #eef0f4;
+  padding-top: 10px;
+}
+
+.algo-details summary {
+  width: fit-content;
+  color: var(--gz-accent, #4a72bd);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.algo-details[open] summary {
+  margin-bottom: 10px;
+}
+
+.algo-hero-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.algo-note {
+  margin: 0;
+}
+
+.algo-text.algo-muted {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Long values (e.g. "Gradient Boosting") wrap inside the card instead of overflowing. */
+.algo-metrics .metric-line {
+  display: block;
+  min-width: 0;
+}
+
+.algo-metrics.metric-grid .metric-card--large .metric-value {
+  display: block;
+  min-width: 0;
+  overflow-wrap: break-word;
+  line-height: 1.15;
+}
+
+/* Text values (model / equipment names) are smaller than numbers so they fit. */
+.algo-metric-text {
+  display: inline-block;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.2;
+}
