@@ -559,7 +559,7 @@ function SegmentsTab({ options, modelResults, source }) {
             </>
           ) : (
             <Section id="algo-segment-empty-title" title="Segmen pelanggan">
-              <EmptyNote>Belum ada booking berstatus selesai (completed) di database, jadi belum ada pelanggan yang bisa dikelompokkan. Pilih sumber “Dataset historis” untuk melihat hasil algoritma pada data pelatihan.</EmptyNote>
+              <EmptyNote>Belum ada booking berstatus selesai (completed) di database, jadi belum ada pelanggan yang bisa dikelompokkan.</EmptyNote>
             </Section>
           )}
         </>
@@ -661,7 +661,7 @@ function SummaryTab({ options, source }) {
 
           {!hasData ? (
             <Section id="algo-summary-empty-title" meta={`${data.date_from} s.d. ${data.date_to}`} title="Rincian">
-              <EmptyNote>Belum ada booking berstatus selesai (completed) di database pada periode ini. Pilih sumber “Dataset historis” untuk melihat hasil pada data pelatihan.</EmptyNote>
+              <EmptyNote>Belum ada booking berstatus selesai (completed) di database pada periode ini.</EmptyNote>
             </Section>
           ) : (
             <>
@@ -731,27 +731,13 @@ function EvaluationTab({ modelResults }) {
   );
 }
 
-const SOURCES = [
-  { id: "dataset", label: "Dataset historis" },
-  { id: "live", label: "Data live" },
-];
+// Analitik reads live database bookings only. The Analyst API still accepts
+// source=dataset (historical CSV), but the panel no longer offers it.
+const SOURCE = "live";
 
-function SourceSwitch({ value, onChange }) {
-  return (
-    <div aria-label="Sumber data" className="algo-source" role="group">
-      {SOURCES.map((item) => (
-        <button aria-pressed={value === item.id} key={item.id} onClick={() => onChange(item.id)} type="button">
-          {item.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// Shared frame for every Analitik sub page: header, data-source switch and
-// the two lookups (/options, /model-results) the pages build on.
-function AnalystPage({ id, title, description, withSource = false, needsResults = false, children }) {
-  const [source, setSource] = useState("dataset");
+// Shared frame for every Analitik sub page: header and the two lookups
+// (/options, /model-results) the pages build on.
+function AnalystPage({ id, title, description, needsResults = false, children }) {
   const options = useAnalyst("/options");
   const results = useAnalyst("/model-results");
 
@@ -762,7 +748,6 @@ function AnalystPage({ id, title, description, withSource = false, needsResults 
           <h1 id={id}>{title}</h1>
           <p className="algo-page-description">{description}</p>
         </div>
-        {withSource && <SourceSwitch onChange={setSource} value={source} />}
       </header>
 
       <DataState error={options.error} loading={options.loading && !options.data} onRetry={options.reload} />
@@ -772,7 +757,7 @@ function AnalystPage({ id, title, description, withSource = false, needsResults 
 
       {options.data && (!needsResults || results.data) && (
         <div className="algo-body">
-          {children({ options: options.data, modelResults: results.data, source })}
+          {children({ options: options.data, modelResults: results.data, source: SOURCE })}
           {!needsResults && results.error && (
             <EmptyNote>Informasi model belum bisa dimuat ({results.error.message}). Data di atas tetap tampil.</EmptyNote>
           )}
@@ -784,7 +769,7 @@ function AnalystPage({ id, title, description, withSource = false, needsResults 
 
 export function AnalyticsSummaryPage() {
   return (
-    <AnalystPage description="Gambaran umum performa booking: pendapatan, tren, dan jam ramai." id="analytics-summary-title" title="Ringkasan" withSource>
+    <AnalystPage description="Gambaran umum performa booking: pendapatan, tren, dan jam ramai." id="analytics-summary-title" title="Ringkasan">
       {({ options, source }) => <SummaryTab options={options} source={source} />}
     </AnalystPage>
   );
@@ -800,7 +785,7 @@ export function PredictionPage() {
 
 export function SegmentsPage() {
   return (
-    <AnalystPage description="Pelanggan dikelompokkan dengan KMeans berdasarkan pola booking dan belanja, lengkap dengan rekomendasi tindakan." id="analytics-segments-title" title="Segmentasi Pelanggan" withSource>
+    <AnalystPage description="Pelanggan dikelompokkan dengan K-Medoids berdasarkan pola booking dan belanja, lengkap dengan rekomendasi tindakan." id="analytics-segments-title" title="Segmentasi Pelanggan">
       {({ options, modelResults, source }) => <SegmentsTab modelResults={modelResults} options={options} source={source} />}
     </AnalystPage>
   );

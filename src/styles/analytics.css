@@ -560,30 +560,6 @@
   }
 }
 
-.algo-source {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: #e8ecf2;
-}
-
-.algo-source button {
-  padding: 7px 16px;
-  border: 0;
-  border-radius: 999px;
-  color: #1c2434;
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.algo-source button[aria-pressed="true"] {
-  color: #fff;
-  background: var(--gz-accent, #4a72bd);
-}
-
 .algo-chart {
   margin: 0 0 8px;
 }
