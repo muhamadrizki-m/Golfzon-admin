@@ -4,7 +4,7 @@ import { checkInBooking, checkOutBooking } from "../data/operationalApi.js";
 import { bookingStageLabels, checkInBlocker, paymentStatusLabels } from "../data/statusLabels.js";
 import { formatDate, formatMoney, formatTime, getJakartaToday } from "../utils/dateAndMoney.js";
 
-// Check in a paid booking on its play date (up to 15 minutes after the start), and
+// Check in a paid booking on its play date (before the session ends), and
 // check it out when the session is over.
 function AttendanceActions({ booking, onUpdated }) {
   const [busy, setBusy] = useState(false);
@@ -91,6 +91,12 @@ export default function BookingDetail({ booking, onUpdated }) {
         {booking.paymentStatus === "expired" ? " · waktu QRIS habis" : ""}
       </div>
 
+      {booking.needsReview && (
+        <p role="alert">
+          Dana diterima untuk reservasi yang tidak aktif. Periksa transaksi di Midtrans sebelum
+          menindaklanjuti.
+        </p>
+      )}
       <dl className="detail-list">
         <div>
           <dt>Pelanggan</dt>

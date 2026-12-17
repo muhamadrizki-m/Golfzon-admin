@@ -22,6 +22,7 @@ function toBooking(row) {
     id: row.booking_code,
     orderId: row.source_booking_id,
     bookingStatus: row.booking_status,
+    needsReview: Boolean(row.needs_review),
     paymentStatus: row.payment_status || "unpaid",
     playDate: row.play_date,
     startTime: row.start_time,
@@ -67,6 +68,10 @@ export async function fetchBookings({ from, to, dateBy = "play" }, signal) {
   const query = new URLSearchParams({ date_from: from, date_to: to, date_by: dateBy });
   const data = await loadPages(apiRequest, `/app/admin/bookings?${query}`, "bookings", signal);
   return { rows: data.bookings.map(toBooking), total: data.total ?? data.bookings.length, limit: data.limit };
+}
+
+export function fetchAttendance(range, signal) {
+  return fetchBookings({ ...range, dateBy: "attendance" }, signal);
 }
 
 export function fetchBookingsByCreated(range, signal) {

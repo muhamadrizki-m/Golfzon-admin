@@ -1,3 +1,4 @@
+import { fixedBookingOutlet } from "./data/bookingScope.js";
 import { matchesSearch, pageView, statusView } from "./utils/listView.js";
 import { useMemo, useState } from "react";
 import DataState from "../../components/common/DataState.jsx";
@@ -200,7 +201,7 @@ export default function PaymentPage({ user }) {
         </h2>
         <PaymentFilters
           filters={filters}
-          fixedOutlet={user?.outlet?.nama}
+          fixedOutlet={fixedBookingOutlet(user)}
           locations={locations}
           max={today}
           min={windowStart}

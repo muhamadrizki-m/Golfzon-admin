@@ -8,9 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src fixtures test qa vite.config.js",
-    "format": "prettier --write src fixtures test qa vite.config.js",
-    "format:check": "prettier --check src fixtures test qa vite.config.js"
+    "lint": "eslint src fixtures test vite.config.js",
+    "format": "prettier --write src fixtures test vite.config.js",
+    "format:check": "prettier --check src fixtures test vite.config.js"
   },
   "dependencies": {
     "react": "^19.3.1",

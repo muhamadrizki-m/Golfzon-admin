@@ -399,7 +399,11 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
             <p>
               {user.jabatan?.nama || "Karyawan"} · NIK {user.nik}
             </p>
-            <p>{user.outlet?.nama || "Semua outlet"}</p>
+            <p>
+              {user.all_booking_outlets === true
+                ? "Booking semua outlet"
+                : user.outlet?.nama || "Outlet belum ditetapkan"}
+            </p>
             <button className="sidebar-logout" onClick={onLogout} type="button">
               Keluar
             </button>

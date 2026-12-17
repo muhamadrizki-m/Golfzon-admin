@@ -24,15 +24,6 @@ Menu Booking, Manajemen Tiket dan Ruangan memakai tab. URL hash seperti #operasi
 
 Jalankan npm test dan npm run build. Rilis Golfzon-Services terlebih dahulu, lalu GolfzonAnalyst, kemudian Admin. Dashboard contoh berada di fixtures/analytics dan tidak diimpor aplikasi.
 
-### Uji integrasi terisolasi
-
-```sh
-npm install --no-save --package-lock=false playwright-core
-npm run build
-node qa/layout.cjs dist 375
-```
-Memerlukan Chrome. Ganti lebar 375 dengan 320, 768 atau 1440 untuk menguji ukuran lain. Respons API disimulasikan.
-
 ## Pemeriksaan kode lokal
 
 Gunakan `npm run lint`, `npm run format:check` dan `npm test` untuk memeriksa kode. Jalankan `npm run format` untuk menerapkan Prettier.

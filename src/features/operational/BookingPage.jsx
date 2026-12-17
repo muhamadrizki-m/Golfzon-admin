@@ -1,3 +1,4 @@
+import { fixedBookingOutlet } from "./data/bookingScope.js";
 import { matchesSearch, pageView, statusView } from "./utils/listView.js";
 import { useEffect, useMemo, useState } from "react";
 import DataState from "../../components/common/DataState.jsx";
@@ -180,7 +181,7 @@ export default function BookingPage({ user }) {
         </div>
         <BookingFilters
           filters={filters}
-          fixedOutlet={user?.outlet?.nama}
+          fixedOutlet={fixedBookingOutlet(user)}
           locations={locations}
           onChange={updateFilters}
           presets={presets}

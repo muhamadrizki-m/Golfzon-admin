@@ -1,3 +1,4 @@
+import { fixedBookingOutlet } from "./data/bookingScope.js";
 import { matchesSearch, statusView } from "./utils/listView.js";
 import { useEffect, useMemo, useState } from "react";
 import DataState from "../../components/common/DataState.jsx";
@@ -5,12 +6,12 @@ import MetricCard from "../../components/common/MetricCard.jsx";
 import StatusBadge from "../../components/common/StatusBadge.jsx";
 import StatusTabs from "../../components/common/StatusTabs.jsx";
 import BookingDetailDialog from "./components/BookingDetailDialog.jsx";
-import { checkInBooking, checkOutBooking, fetchBookings, useRangeData } from "./data/operationalApi.js";
-import { bookingStageLabels } from "./data/statusLabels.js";
+import { checkInBooking, checkOutBooking, fetchAttendance, useRangeData } from "./data/operationalApi.js";
+import { bookingStage, bookingStageLabels, checkInBlocker } from "./data/statusLabels.js";
 import { formatLongDate, formatNumber, getJakartaToday } from "./utils/dateAndMoney.js";
 
 // The counter's view of today: who is still to arrive, who is playing, who is done.
-// Only today's bookings; the full list lives on the Booking page.
+// Include open sessions carried over from the previous day.
 const REFRESH_MS = 60_000;
 
 const TABS = [
@@ -46,6 +47,8 @@ function AttendanceCell({ booking, onDone }) {
   const [error, setError] = useState("");
   const action = ACTIONS[booking.stage];
 
+  const reason = booking.stage === "confirmed" ? checkInBlocker(booking, getJakartaToday()) : null;
+  if (reason) return <span className="cell-muted">{reason}</span>;
   if (!action) return <span className="cell-muted">—</span>;
 
   async function submit() {
@@ -99,7 +102,16 @@ function AttendanceCell({ booking, onDone }) {
 
 export default function CheckInPage({ user }) {
   const today = getJakartaToday();
-  const { rows, total, loading, error, reload } = useRangeData(fetchBookings, today, today);
+  const { rows: sourceRows, total, loading, error, reload } = useRangeData(fetchAttendance, today, today);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const rows = useMemo(
+    () => sourceRows.map((booking) => ({ ...booking, stage: bookingStage(booking, now) })),
+    [sourceRows, now],
+  );
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [detailBooking, setDetailBooking] = useState(null);
@@ -161,8 +173,8 @@ export default function CheckInPage({ user }) {
         <div className="list-section-heading">
           <h2 id="checkin-list-title">Booking hari ini</h2>
           <span>
-            {user?.outlet?.nama ? `${user.outlet.nama} · ` : "Semua outlet · "}
-            {formatLongDate(today)} · check-in paling lambat 15 menit setelah jam mulai
+            {fixedBookingOutlet(user) ?? "Semua outlet"} ·{formatLongDate(today)} · check-in mulai 15 menit
+            sebelum sesi hingga sebelum sesi berakhir
           </span>
         </div>
 
