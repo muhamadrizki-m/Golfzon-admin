@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import golfzonLogo from "../../assets/golfzon-logo.svg";
+import { useEffect, useRef, useState } from "react";
 import { IT_PAGES } from "../../features/it/masterDataPages.js";
 import { useSupportUnread } from "../../features/support/data/supportApi.js";
 
@@ -199,7 +200,7 @@ function CollapseIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
       <path
-        d="m14.5 6.5-5.5 5.5 5.5 5.5"
+        d="M15 5 8 12l7 7"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -210,6 +211,7 @@ function CollapseIcon() {
 }
 
 // Sidebar groups; `menu` matches m_jabatan.akses_menu.
+const employeePage = IT_PAGES.find((page) => page.key === "karyawan");
 const NAV_GROUPS = [
   {
     id: "operasional",
@@ -251,11 +253,12 @@ const NAV_GROUPS = [
     label: "IT Operation",
     Icon: ItOperationIcon,
     pages: [
-      ...IT_PAGES.filter((page) => page.id !== "it-unit").map((page) => ({
+      ...IT_PAGES.filter((page) => page !== employeePage && page.id !== "it-unit").map((page) => ({
         id: page.id,
         label: page.label,
         Icon: DataTableIcon,
       })),
+      { id: "it-tiket-selesai", label: "Tiket Selesai", Icon: SummaryIcon },
       { id: "it-evaluasi-model", label: "Evaluasi Model", Icon: EvaluationIcon },
     ],
   },
@@ -277,9 +280,46 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
     ...group,
     pages: group.pages.filter((page) => page.id !== "it-ruangan" || !menus.includes("fasilitas")),
   }));
-  const [openGroups, setOpenGroups] = useState(() =>
-    Object.fromEntries(NAV_GROUPS.map((group) => [group.id, true])),
-  );
+
+  const [query, setQuery] = useState("");
+  const search = useRef(null);
+  const needle = query.trim().toLowerCase();
+  const canManageEmployees = menus.includes(employeePage.menu);
+  const showEmployees = canManageEmployees && employeePage.label.toLowerCase().includes(needle);
+  const showWelcome = "welcome beranda".includes(needle);
+  const matching = groups
+    .map((group) => ({
+      ...group,
+      pages: group.pages.filter((page) => (group.label + " " + page.label).toLowerCase().includes(needle)),
+    }))
+    .filter((group) => group.pages.length);
+  const [openGroups, setOpenGroups] = useState({});
+  const currentGroup = groups.find((group) => group.pages.some((page) => page.id === activePage))?.id;
+  useEffect(() => {
+    if (currentGroup) setOpenGroups((prev) => ({ ...prev, [currentGroup]: true }));
+  }, [currentGroup]);
+  function focusSearch() {
+    setCollapsed(false);
+    requestAnimationFrame(() => search.current?.focus());
+  }
+  useEffect(() => {
+    function shortcut(event) {
+      if (
+        event.key !== "/" ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.target.closest("input, textarea, select, [contenteditable], dialog") ||
+        !window.matchMedia("(min-width:641px)").matches
+      )
+        return;
+      event.preventDefault();
+      focusSearch();
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, []);
+
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return window.localStorage.getItem(COLLAPSED_KEY) === "1";
@@ -299,116 +339,201 @@ export default function AdminLayout({ activePage, onNavigate, onLogout, user, me
   return (
     <div className={`admin-shell${collapsed ? " is-collapsed" : ""}`}>
       <aside className="admin-sidebar" aria-label="Navigasi GOLFZON Admin">
-        <div className="admin-brand" title="GOLFZON Admin">
-          <span aria-hidden="true" className="admin-brand-mark">
-            G
-          </span>
-          <span className="admin-brand-name">GOLFZON</span>
-          <span className="admin-brand-caption">ADMIN</span>
-        </div>
-
         <button
           aria-expanded={!collapsed}
           aria-label={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
           className="sidebar-collapse"
-          onClick={() => setCollapsed((value) => !value)}
+          onClick={() => {
+            setQuery("");
+            setCollapsed((value) => !value);
+          }}
           title={collapsed ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
           type="button"
         >
           <CollapseIcon />
         </button>
-
-        {groups.length > 0 && (
-          <select
-            className="mobile-navigation"
-            aria-label="Pilih halaman"
-            value={activePage}
-            onChange={(event) => onNavigate(event.target.value)}
-          >
-            {groups.map((group) => (
-              <optgroup key={group.id} label={group.label}>
-                {group.pages.map((page) => (
-                  <option key={page.id} value={page.id}>
-                    {page.label}
-                    {page.id === "cs-monitoring" && unread ? ` (${unread})` : ""}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        )}
-        <nav className="sidebar-navigation" aria-label="Bagian dashboard">
-          {groups.map(({ id: groupId, label: groupLabel, Icon: GroupIcon, pages }) => {
-            const open = openGroups[groupId];
-            const active = pages.some((page) => page.id === activePage);
-            const groupUnread = groupId === "cs" && !open ? unread : 0;
-            return (
-              <div
-                className={`sidebar-group${active ? " is-active" : ""}${open ? " is-open" : ""}`}
-                key={groupId}
-              >
-                <button
-                  aria-controls={`sidebar-${groupId}-pages`}
-                  aria-expanded={open}
-                  aria-label={groupUnread ? `${groupLabel}, ${groupUnread} pesan belum dibaca` : undefined}
-                  className="sidebar-link sidebar-group-toggle"
-                  onClick={() => setOpenGroups((current) => ({ ...current, [groupId]: !current[groupId] }))}
-                  title={groupLabel}
-                  type="button"
-                >
-                  <GroupIcon />
-                  <span className="sidebar-label">{groupLabel}</span>
-                  <UnreadBadge count={groupUnread} />
-                  <ChevronIcon />
-                </button>
-                {/* In the icon rail every sub page is shown as its own icon. */}
-                <div className="sidebar-subnav" hidden={!collapsed && !open} id={`sidebar-${groupId}-pages`}>
-                  {pages.map(({ id, label, Icon }) => {
-                    const pageUnread = id === "cs-monitoring" ? unread : 0;
-                    return (
-                      <button
-                        aria-current={activePage === id ? "page" : undefined}
-                        aria-label={
-                          pageUnread
-                            ? `${label}, ${pageUnread} pesan belum dibaca`
-                            : collapsed
-                              ? label
-                              : undefined
-                        }
-                        className="sidebar-link sidebar-sublink"
-                        key={id}
-                        onClick={() => onNavigate(id)}
-                        title={collapsed ? label : undefined}
-                        type="button"
-                      >
-                        <Icon />
-                        <span className="sidebar-label">{label}</span>
-                        <UnreadBadge count={pageUnread} />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
-
-        {user && (
-          <div className="sidebar-note sidebar-account">
-            <strong>{user.nama || "Admin"}</strong>
-            <p>
-              {user.jabatan?.nama || "Karyawan"} · NIK {user.nik}
-            </p>
-            <p>
-              {user.all_booking_outlets === true
-                ? "Booking semua outlet"
-                : user.outlet?.nama || "Outlet belum ditetapkan"}
-            </p>
-            <button className="sidebar-logout" onClick={onLogout} type="button">
-              Keluar
-            </button>
+        <div className="sidebar-scroll">
+          <div className="admin-brand" title="GOLFZON Admin">
+            <img src={golfzonLogo} alt="GOLFZON" />
           </div>
-        )}
+
+          <div className="sidebar-search">
+            <button type="button" aria-label="Cari menu" onClick={focusSearch} tabIndex={collapsed ? 0 : -1}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="10.5" cy="10.5" r="7" />
+                <path d="m16 16 5 5" />
+              </svg>
+            </button>
+            <input
+              ref={search}
+              type="search"
+              aria-label="Cari menu"
+              placeholder="Cari menu"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setQuery("");
+              }}
+            />
+            {!query && <kbd>/</kbd>}
+          </div>
+          {groups.length > 0 && (
+            <select
+              className="mobile-navigation"
+              aria-label="Pilih halaman"
+              value={activePage}
+              onChange={(event) => onNavigate(event.target.value)}
+            >
+              <option value="welcome">Beranda</option>
+              {canManageEmployees && <option value={employeePage.id}>{employeePage.label}</option>}
+              {groups.map((group) => (
+                <optgroup key={group.id} label={group.label}>
+                  {group.pages.map((page) => (
+                    <option key={page.id} value={page.id}>
+                      {page.label}
+                      {page.id === "cs-monitoring" && unread ? ` (${unread})` : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          )}
+          <nav className="sidebar-navigation" aria-label="Bagian dashboard">
+            {showWelcome && (
+              <button
+                className="sidebar-link"
+                type="button"
+                aria-label="Beranda"
+                title="Beranda"
+                aria-current={activePage === "welcome" ? "page" : undefined}
+                onClick={() => {
+                  setQuery("");
+                  onNavigate("welcome");
+                }}
+              >
+                <svg
+                  className="sidebar-icon"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z" />
+                </svg>
+                <span className="sidebar-label">Beranda</span>
+              </button>
+            )}
+            {showEmployees && (
+              <button
+                type="button"
+                className="sidebar-link"
+                aria-label={employeePage.label}
+                title={employeePage.label}
+                aria-current={activePage === employeePage.id ? "page" : undefined}
+                onClick={() => {
+                  setQuery("");
+                  onNavigate(employeePage.id);
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  className="sidebar-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 6 0 0 1 16 0" />
+                </svg>
+                <span className="sidebar-label">{employeePage.label}</span>
+              </button>
+            )}
+            {!showWelcome && !showEmployees && !matching.length && <p role="status">Menu tidak ditemukan</p>}
+            {matching.map(({ id: groupId, label: groupLabel, Icon: GroupIcon, pages }) => {
+              const open = Boolean(needle || openGroups[groupId]);
+              const active = pages.some((page) => page.id === activePage);
+              const groupUnread = groupId === "cs" && !open ? unread : 0;
+              return (
+                <div
+                  className={`sidebar-group${active ? " is-active" : ""}${open ? " is-open" : ""}`}
+                  key={groupId}
+                >
+                  <button
+                    aria-controls={`sidebar-${groupId}-pages`}
+                    aria-expanded={open}
+                    disabled={Boolean(needle)}
+                    aria-label={groupUnread ? `${groupLabel}, ${groupUnread} pesan belum dibaca` : undefined}
+                    className="sidebar-link sidebar-group-toggle"
+                    onClick={() => setOpenGroups((current) => ({ ...current, [groupId]: !current[groupId] }))}
+                    title={groupLabel}
+                    type="button"
+                  >
+                    <GroupIcon />
+                    <span className="sidebar-label">{groupLabel}</span>
+                    <UnreadBadge count={groupUnread} />
+                    <ChevronIcon />
+                  </button>
+                  {/* In the icon rail every sub page is shown as its own icon. */}
+                  <div
+                    className="sidebar-disclosure"
+                    inert={!collapsed && !open}
+                    id={`sidebar-${groupId}-pages`}
+                  >
+                    <div className="sidebar-subnav">
+                      {pages.map(({ id, label, Icon }) => {
+                        const pageUnread = id === "cs-monitoring" ? unread : 0;
+                        return (
+                          <button
+                            aria-current={activePage === id ? "page" : undefined}
+                            aria-label={
+                              pageUnread
+                                ? `${label}, ${pageUnread} pesan belum dibaca`
+                                : collapsed
+                                  ? label
+                                  : undefined
+                            }
+                            className="sidebar-link sidebar-sublink"
+                            key={id}
+                            onClick={() => {
+                              setQuery("");
+                              onNavigate(id);
+                            }}
+                            title={collapsed ? label : undefined}
+                            type="button"
+                          >
+                            <Icon />
+                            <span className="sidebar-label">{label}</span>
+                            <UnreadBadge count={pageUnread} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </nav>
+
+          {user && (
+            <div className="sidebar-note sidebar-account">
+              <strong>{user.nama || "Admin"}</strong>
+              <p>
+                {user.jabatan?.nama || "Karyawan"} · NIK {user.nik}
+              </p>
+              <p>
+                {user.all_booking_outlets === true
+                  ? "Booking semua outlet"
+                  : user.outlet?.nama || "Outlet belum ditetapkan"}
+              </p>
+              <button className="sidebar-logout" onClick={onLogout} type="button">
+                Keluar
+              </button>
+            </div>
+          )}
+        </div>
       </aside>
 
       <main className="admin-main">{children}</main>

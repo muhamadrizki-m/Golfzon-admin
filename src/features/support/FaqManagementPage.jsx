@@ -1,11 +1,8 @@
 import DeleteActions from "../../components/common/DeleteActions.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DataState from "../../components/common/DataState.jsx";
-import MetricCard from "../../components/common/MetricCard.jsx";
 import Modal from "../../components/common/Modal.jsx";
-import StatusTabs from "../../components/common/StatusTabs.jsx";
 import { apiRequest } from "../../services/apiClient.js";
-import { formatNumber } from "../operational/utils/dateAndMoney.js";
 
 // FAQ shown on the customer Help Desk (table m_support_faqs).
 const BASE = "/app/admin/support/faqs";
@@ -316,12 +313,10 @@ export default function FaqManagementPage() {
       <header className="list-page-header">
         <div>
           <h1 id="faq-title">Kelola FAQ</h1>
-          <p className="algo-page-description">
-            Pertanyaan yang sering diajukan di halaman Help Desk pelanggan. Perubahan langsung tampil.
-          </p>
         </div>
         <button
           className="cs-action cs-action--primary faq-add"
+          disabled={busyId !== null}
           onClick={() => setEditing("new")}
           type="button"
         >
@@ -334,39 +329,8 @@ export default function FaqManagementPage() {
 
       {faqs && (
         <>
-          <div className="metric-grid summary-grid algo-metrics cs-metrics">
-            <MetricCard
-              icon="chat"
-              label="Total FAQ"
-              note="semua pertanyaan"
-              size="large"
-              value={formatNumber(all.length)}
-            />
-            <MetricCard
-              icon="check"
-              label="Tampil"
-              note="terlihat di Help Desk"
-              size="large"
-              value={formatNumber(activeCount)}
-            />
-            <MetricCard
-              icon="progress"
-              label="Disembunyikan"
-              note="tidak terlihat pelanggan"
-              size="large"
-              value={formatNumber(all.length - activeCount)}
-            />
-            <MetricCard
-              icon="inbox"
-              label="Kategori"
-              note={categories.slice(0, 3).join(", ") || "—"}
-              size="large"
-              value={formatNumber(categories.length)}
-            />
-          </div>
-
           <div className="list-section list-section--card cs-panel">
-            <div className="cs-table-filters faq-filters">
+            <div className="faq-filters">
               <div className="faq-filter-row">
                 <label className="cs-search">
                   <Icon path={ICONS.search} />
@@ -381,7 +345,7 @@ export default function FaqManagementPage() {
                 <label className="faq-category-filter">
                   <span className="sr-only">Kategori</span>
                   <select onChange={(event) => setCategory(event.target.value)} value={category}>
-                    <option value="">Semua kategori</option>
+                    <option value="">Semua kategori ({categories.length})</option>
                     {categories.map((item) => (
                       <option key={item} value={item}>
                         {item}
@@ -390,7 +354,31 @@ export default function FaqManagementPage() {
                   </select>
                 </label>
               </div>
-              <StatusTabs label="Status FAQ" onChange={setStatusTab} tabs={tabs} value={statusTab} />
+              <div className="segmented" role="group" aria-label="Status FAQ">
+                {tabs.map(({ id, label, count }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={statusTab === id}
+                    onClick={() => setStatusTab(id)}
+                  >
+                    {label} <span>{count}</span>
+                  </button>
+                ))}
+              </div>
+              {!canReorder && (
+                <button
+                  type="button"
+                  className="row-action-link"
+                  onClick={() => {
+                    setQuery("");
+                    setCategory("");
+                    setStatusTab("all");
+                  }}
+                >
+                  Reset filter
+                </button>
+              )}
             </div>
 
             {notice && (
@@ -403,107 +391,83 @@ export default function FaqManagementPage() {
             )}
 
             {visible.length ? (
-              <div className="table-scroll">
-                <table aria-label="Daftar FAQ" className="data-table list-table faq-table">
-                  <thead>
-                    <tr>
-                      <th className="faq-col-order" scope="col">
-                        Urutan
-                      </th>
-                      <th scope="col">Pertanyaan &amp; jawaban</th>
-                      <th scope="col">Kategori</th>
-                      <th scope="col">Tampil</th>
-                      <th scope="col">Diperbarui</th>
-                      <th className="cs-table-action" scope="col">
-                        Aksi
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((faq) => {
-                      const position = all.findIndex((item) => item.faq_id === faq.faq_id);
-                      const busy = busyId === faq.faq_id;
-                      return (
-                        <tr className={faq.is_active ? undefined : "faq-row-hidden"} key={faq.faq_id}>
-                          <td className="faq-col-order">
-                            <div className="faq-order">
-                              <span>{position + 1}</span>
-                              <span className="faq-order-buttons">
-                                <button
-                                  aria-label={`Naikkan: ${faq.question}`}
-                                  disabled={!canReorder || busyId !== null || position === 0}
-                                  onClick={() => move(faq, "up")}
-                                  title={
-                                    canReorder
-                                      ? "Naikkan"
-                                      : "Hapus pencarian dan filter untuk mengubah urutan"
-                                  }
-                                  type="button"
-                                >
-                                  <Icon path={ICONS.up} />
-                                </button>
-                                <button
-                                  aria-label={`Turunkan: ${faq.question}`}
-                                  disabled={!canReorder || busyId !== null || position === all.length - 1}
-                                  onClick={() => move(faq, "down")}
-                                  title={
-                                    canReorder
-                                      ? "Turunkan"
-                                      : "Hapus pencarian dan filter untuk mengubah urutan"
-                                  }
-                                  type="button"
-                                >
-                                  <Icon path={ICONS.down} />
-                                </button>
-                              </span>
+              <ul className="faq-list" aria-label="Daftar FAQ">
+                {visible.map((faq, index) => (
+                  <li key={faq.faq_id}>
+                    <details>
+                      <summary>
+                        <span className="faq-meta">
+                          {faq.category}{" "}
+                          <span className={faq.is_active ? "faq-live" : ""}>
+                            {faq.is_active ? "Tampil" : "Disembunyikan"}
+                          </span>
+                        </span>
+                        <strong>{faq.question}</strong>
+                        <Icon path={ICONS.down} />
+                      </summary>
+                      <div className="faq-detail">
+                        <p>{faq.answer}</p>
+                        <small>Diperbarui {formatUpdated(faq.updated_at)}</small>
+                        <div className="faq-tools">
+                          <label className="faq-switch">
+                            <input
+                              aria-label={`Tampilkan di Help Desk: ${faq.question}`}
+                              checked={faq.is_active}
+                              disabled={busyId !== null}
+                              onChange={() => toggleActive(faq)}
+                              type="checkbox"
+                            />
+                            <span aria-hidden="true" className="faq-switch-track">
+                              <span />
+                            </span>
+                            <span>Tampilkan di Help Desk</span>
+                          </label>
+                          {canReorder ? (
+                            <div className="faq-order-buttons">
+                              {["up", "down"].map((direction) => {
+                                const up = direction === "up";
+                                const label = up ? "Naikkan" : "Turunkan";
+                                return (
+                                  <button
+                                    key={direction}
+                                    aria-label={`${label}: ${faq.question}`}
+                                    disabled={
+                                      busyId !== null || (up ? index === 0 : index === all.length - 1)
+                                    }
+                                    onClick={() => move(faq, direction)}
+                                    title={label}
+                                    type="button"
+                                  >
+                                    <Icon path={ICONS[direction]} />
+                                  </button>
+                                );
+                              })}
                             </div>
-                          </td>
-                          <td className="faq-col-text">
-                            <strong>{faq.question}</strong>
-                            <span className="faq-answer-preview">{faq.answer}</span>
-                          </td>
-                          <td>
-                            <span className="faq-category">{faq.category}</span>
-                          </td>
-                          <td>
-                            <label className="faq-switch faq-switch--compact">
-                              <input
-                                aria-label={`Tampilkan di Help Desk: ${faq.question}`}
-                                checked={faq.is_active}
-                                disabled={busy}
-                                onChange={() => toggleActive(faq)}
-                                type="checkbox"
-                              />
-                              <span aria-hidden="true" className="faq-switch-track">
-                                <span />
-                              </span>
-                            </label>
-                          </td>
-                          <td className="cell-muted faq-col-date">{formatUpdated(faq.updated_at)}</td>
-                          <td className="cs-table-action">
-                            <div className="faq-row-actions">
-                              <button
-                                className="row-action-link"
-                                onClick={() => setEditing(faq)}
-                                type="button"
-                              >
-                                Ubah
-                              </button>
-                              <button
-                                className="row-action-link faq-delete-link"
-                                onClick={() => setDeleting(faq)}
-                                type="button"
-                              >
-                                Hapus
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          ) : (
+                            <small>Reset filter untuk mengatur urutan.</small>
+                          )}
+                          <button
+                            disabled={busyId !== null}
+                            className="row-action-link"
+                            onClick={() => setEditing(faq)}
+                            type="button"
+                          >
+                            Ubah
+                          </button>
+                          <button
+                            disabled={busyId !== null}
+                            className="row-action-link faq-delete-link"
+                            onClick={() => setDeleting(faq)}
+                            type="button"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <div className="empty-state">
                 <strong>{all.length ? "Tidak ada FAQ yang cocok" : "Belum ada FAQ"}</strong>

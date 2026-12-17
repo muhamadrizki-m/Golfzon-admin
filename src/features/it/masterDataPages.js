@@ -2,9 +2,7 @@
 // Golfzon-Services src/config/masterDataEntities.js. Management uses the simpler
 // "Ruangan & Harga" page (features/facility) instead of the room setup pages.
 export const IT_PAGES = [
-  { id: "it-karyawan", key: "karyawan", label: "Karyawan" },
-  { id: "it-jabatan", key: "jabatan", label: "Jabatan & Hak Akses" },
-  { id: "it-pelanggan", key: "pelanggan", label: "Akun Pelanggan" },
+  { id: "it-karyawan", key: "karyawan", label: "Master Karyawan" },
   { id: "it-outlet", key: "outlet", label: "Outlet" },
   { id: "it-ruangan", key: "penawaran", label: "Ruangan & Unit" },
   { id: "it-unit", key: "unit", label: "Unit / Slot" },

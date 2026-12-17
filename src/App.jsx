@@ -8,6 +8,7 @@ import {
   SegmentsPage,
 } from "./features/analytics/AlgorithmResultsPage.jsx";
 import LoginPage, { ChangePasswordPage } from "./features/auth/LoginPage.jsx";
+import WelcomePage from "./features/WelcomePage.jsx";
 import BookingPage from "./features/operational/BookingPage.jsx";
 import PaymentPage from "./features/operational/PaymentPage.jsx";
 import CheckInPage from "./features/operational/CheckInPage.jsx";
@@ -45,6 +46,7 @@ const PAGES = {
       },
     ]),
   ),
+  "it-tiket-selesai": { Component: CustomerServicePage, menu: "it", props: { archive: true } },
   "it-evaluasi-model": { Component: EvaluationPage, menu: "it" },
 };
 
@@ -83,6 +85,7 @@ export default function App() {
     try {
       await apiRequest("/app/admin/auth/logout", { method: "POST" });
     } finally {
+      navigate("welcome");
       setUser(null);
     }
   }
@@ -120,28 +123,27 @@ export default function App() {
   // Menus come from the jabatan (m_jabatan.akses_menu); the API checks them too.
   const menus = user.jabatan?.akses_menu || [];
   const allowedPages = Object.keys(PAGES).filter((id) => menus.includes(PAGES[id].menu));
-  const currentPage = allowedPages.includes(activePage) ? activePage : allowedPages[0];
+  const currentPage = allowedPages.includes(activePage) ? activePage : "welcome";
   const { parent, tabs } = navigationFor(currentPage, allowedPages);
-  const ActivePage = currentPage ? PAGES[currentPage].Component : null;
+  const ActivePage = PAGES[currentPage]?.Component;
 
   return (
     <AdminLayout activePage={parent} menus={menus} onLogout={logout} onNavigate={navigate} user={user}>
       {tabs.length > 1 && (
-        <nav className="page-content module-nav" aria-label="Tampilan modul">
-          {tabs.map(([id, label]) => (
-            <a key={id} href={`#${id}`} aria-current={currentPage === id ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        <div className="page-content module-nav">
+          <nav className="segmented" aria-label="Tampilan modul">
+            {tabs.map(([id, label]) => (
+              <a key={id} href={`#${id}`} aria-current={currentPage === id ? "page" : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
       )}
       {ActivePage ? (
-        <ActivePage user={user} {...PAGES[currentPage].props} />
+        <ActivePage key={currentPage} user={user} {...PAGES[currentPage].props} />
       ) : (
-        <div className="data-state data-state--error">
-          <strong>Belum ada menu untuk jabatan ini</strong>
-          <p>Minta tim IT menambahkan akses menu untuk jabatan {user.jabatan?.nama || "ini"}.</p>
-        </div>
+        <WelcomePage user={user} allowedPages={allowedPages} />
       )}
     </AdminLayout>
   );

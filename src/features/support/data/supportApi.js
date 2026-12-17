@@ -27,7 +27,8 @@ export async function markTicketRead(ticketId, messageId) {
 }
 
 // Fetches `path` now and every `intervalMs` while the tab is visible.
-function usePolling(path, intervalMs, refreshEvent) {
+function usePolling(path, intervalMs, refreshEvent, allowLegacyArchive = false) {
+  const legacyUntil = useRef(0);
   const [state, setState] = useState({ data: null, error: null, loading: Boolean(path) });
   const controllerRef = useRef(null);
 
@@ -39,14 +40,30 @@ function usePolling(path, intervalMs, refreshEvent) {
       controllerRef.current = controller;
       if (!quiet) setState((current) => ({ ...current, loading: true }));
       try {
-        const data = await apiRequest(path, { signal: controller.signal });
+        const options = { signal: controller.signal };
+        let data;
+        const archiveList = path === inboxPath(true);
+        if (!archiveList || !allowLegacyArchive || Date.now() >= legacyUntil.current) {
+          try {
+            data = await apiRequest(path, options);
+          } catch (error) {
+            if (!archiveList || error.status !== 404) throw error;
+            if (!allowLegacyArchive)
+              throw new Error("Arsip tiket belum tersedia di server. Backend perlu diperbarui.");
+            legacyUntil.current = Date.now() + 60000;
+          }
+        }
+        if (!data && archiveList && allowLegacyArchive) {
+          const result = await apiRequest(inboxPath(false), options);
+          data = { legacy: true, tickets: result.tickets.filter((ticket) => ticket.status === "resolved") };
+        }
         if (!controller.signal.aborted) setState({ data, error: null, loading: false });
       } catch (error) {
         if (!controller.signal.aborted && error.name !== "AbortError")
           setState((current) => ({ ...current, error, loading: false }));
       }
     },
-    [path],
+    [path, allowLegacyArchive],
   );
 
   useEffect(() => {
@@ -75,8 +92,13 @@ function usePolling(path, intervalMs, refreshEvent) {
   return { ...state, reload: () => load(false), replace };
 }
 
-export const useTickets = () => usePolling(`${BASE}/tickets`, 5000);
-export const useTicket = (ticketId) => usePolling(ticketId ? `${BASE}/tickets/${ticketId}` : null, 3000);
+export const reopenTicket = (ticketId) =>
+  apiRequest(`${BASE}/archive/${ticketId}/reopen`, { method: "PATCH" });
+const inboxPath = (archive) => (archive ? BASE + "/archive" : BASE + "/tickets");
+export const useTickets = (archive, allowLegacyArchive) =>
+  usePolling(inboxPath(archive), 5000, archive ? null : SUPPORT_READ_EVENT, allowLegacyArchive);
+export const useTicket = (ticketId, archive) =>
+  usePolling(ticketId ? inboxPath(archive) + "/" + ticketId : null, 3000);
 
 export function useSupportUnread(enabled) {
   const { data } = usePolling(enabled ? `${BASE}/unread` : null, 5000, SUPPORT_READ_EVENT);

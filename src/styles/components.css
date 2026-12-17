@@ -1018,14 +1018,17 @@ button.calendar-title:hover {
 }
 
 .login-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  width: fit-content;
   margin-bottom: 18px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  color: #fff;
-  background: #1f2a3d;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: #14233e;
+}
+
+.login-brand img {
+  display: block;
+  width: 132px;
+  max-width: 100%;
 }
 
 .login-card h1 {

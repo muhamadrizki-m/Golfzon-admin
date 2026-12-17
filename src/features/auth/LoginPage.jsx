@@ -1,11 +1,11 @@
 import { useState } from "react";
+import golfzonLogo from "../../assets/golfzon-logo.svg";
 import { apiRequest } from "../../services/apiClient.js";
 
 function Brand() {
   return (
     <div className="login-brand">
-      <span className="admin-brand-name">GOLFZON</span>
-      <span className="admin-brand-caption">ADMIN</span>
+      <img src={golfzonLogo} alt="GOLFZON" />
     </div>
   );
 }

@@ -24,10 +24,6 @@
   font-weight: 700;
 }
 
-.algo-page-description {
-  color: var(--rf-text);
-}
-
 /* ---------- Cards and panels ---------- */
 .metric-card,
 .list-section--card,

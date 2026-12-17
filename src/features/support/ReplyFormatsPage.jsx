@@ -153,10 +153,6 @@ export default function ReplyFormatsPage({ user }) {
       <header className="list-page-header">
         <div>
           <h1 id="cs-format-title">Format Balasan</h1>
-          <p className="algo-page-description">
-            Template balasan siap pakai. Nama Anda terisi otomatis, tinggal klik <b>Salin</b> lalu tempel di
-            room chat.
-          </p>
         </div>
       </header>
 

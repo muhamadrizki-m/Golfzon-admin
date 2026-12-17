@@ -56,7 +56,8 @@ export function SummaryTab({ options, source }) {
   const previousPeriod = previousRange(reportPeriod, reportDay, reportMonth, reportYear);
   const comparison = useAnalyst("/summary", previousPeriod ? { ...baseParams, ...previousPeriod } : null);
   const previous = comparison.data;
-  const hasData = data && (data.completed_bookings > 0 || data.cancelled_paid_count > 0);
+  const hasData =
+    data && (data.completed_bookings > 0 || data.cancelled_paid_count > 0 || data.no_show_paid_count > 0);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -266,6 +267,12 @@ export function SummaryTab({ options, source }) {
             />
           </div>
 
+          {data.no_show_paid_count > 0 && (
+            <p className="report-period">
+              Total pendapatan termasuk {moneyShort(data.no_show_revenue_rp)} dari{" "}
+              {formatNumber(data.no_show_paid_count)} booking lunas tanpa check-in (no-show).
+            </p>
+          )}
           {data.cancelled_paid_count > 0 && (
             <p className="report-period">
               Total pendapatan termasuk {moneyShort(data.cancelled_revenue_rp)} dari{" "}
@@ -307,7 +314,9 @@ export function SummaryTab({ options, source }) {
                       value={
                         data.completed_bookings
                           ? moneyShort(
-                              (data.recorded_revenue_rp - (data.cancelled_revenue_rp ?? 0)) /
+                              (data.recorded_revenue_rp -
+                                (data.cancelled_revenue_rp ?? 0) -
+                                (data.no_show_revenue_rp ?? 0)) /
                                 data.completed_bookings,
                             )
                           : "–"

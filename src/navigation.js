@@ -22,7 +22,7 @@ export function navigationFor(id, allowed) {
 }
 
 export function readPage() {
-  return window.location.hash.slice(1) || "operasional-booking";
+  return window.location.hash.slice(1) || "welcome";
 }
 
 export function navigate(id) {

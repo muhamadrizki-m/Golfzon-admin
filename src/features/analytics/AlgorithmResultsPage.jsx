@@ -11,7 +11,7 @@ const SOURCE = "live";
 
 // Shared frame for every Analitik sub page: header and the two lookups
 // (/options, /model-results) the pages build on.
-function AnalystPage({ id, title, description, needsResults = false, hideHeader = false, children }) {
+function AnalystPage({ id, title, needsResults = false, hideHeader = false, children }) {
   // Evaluasi Model (IT) only needs the model results; the analytics pages only need options.
   const options = useAnalyst("/options", needsResults ? null : {});
   const results = useAnalyst("/model-results", needsResults ? {} : null);
@@ -24,7 +24,6 @@ function AnalystPage({ id, title, description, needsResults = false, hideHeader 
       <header className={hideHeader ? "visually-hidden" : "list-page-header"}>
         <div>
           <h1 id={id}>{title}</h1>
-          {description && <p className="algo-page-description">{description}</p>}
         </div>
       </header>
 
@@ -65,12 +64,7 @@ export function SegmentsPage() {
 
 export function EvaluationPage() {
   return (
-    <AnalystPage
-      description="Hasil validasi model saat pelatihan dan perbandingan dengan algoritma lain."
-      id="analytics-evaluation-title"
-      needsResults
-      title="Evaluasi Model"
-    >
+    <AnalystPage id="analytics-evaluation-title" needsResults title="Evaluasi Model">
       {({ modelResults }) => <EvaluationTab modelResults={modelResults} />}
     </AnalystPage>
   );

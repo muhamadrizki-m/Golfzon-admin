@@ -8,6 +8,7 @@ import {
   STATUS_LABELS,
   claimTicket,
   markTicketRead,
+  reopenTicket,
   releaseTicketClaim,
   sendReply,
   updateStatus,
@@ -157,7 +158,7 @@ function SendIcon() {
 
 // ---------- Ticket list ----------
 
-function TicketTable({ tickets, emptyMessage, onOpenChat }) {
+function TicketInbox({ tickets, emptyMessage, onOpenChat }) {
   if (!tickets.length) {
     return (
       <div className="empty-state">
@@ -167,89 +168,62 @@ function TicketTable({ tickets, emptyMessage, onOpenChat }) {
   }
 
   return (
-    <div className="table-scroll cs-table-scroll">
-      <table aria-label="Daftar tiket pelanggan" className="data-table list-table cs-table">
-        <thead>
-          <tr>
-            <th scope="col">Kode tiket</th>
-            <th scope="col">Pelanggan</th>
-            <th scope="col">Pesan terakhir</th>
-            <th scope="col">Status</th>
-            <th scope="col">Diklaim oleh</th>
-            <th scope="col">Diperbarui</th>
-            <th className="cs-table-action" scope="col">
-              Aksi
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {tickets.map((ticket) => {
-            const customer = customerLabel(ticket);
-            const preview = ticket.latest_message || ticket.issue_summary || "Belum ada pesan";
-            return (
-              <tr key={ticket.ticket_id}>
-                <td className="cell-strong">{ticket.ticket_code}</td>
-                <td>
-                  <span className="cs-cell-truncate" title={customer}>
-                    {customer}
-                  </span>
-                  {ticket.customer_name && ticket.customer_email && (
-                    <span className="table-secondary cs-cell-truncate" title={ticket.customer_email}>
-                      {ticket.customer_email}
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <span className="cs-cell-truncate cs-ticket-preview" title={preview}>
-                    {preview}
-                  </span>
-                  <span className="table-secondary">{formatNumber(ticket.message_count || 0)} pesan</span>
-                </td>
-                <td>
-                  <StatusPill status={ticket.status} />
-                  {ticket.waiting_for && (
-                    <span className="table-secondary">{WAITING_LABELS[ticket.waiting_for]}</span>
-                  )}
-                  {ticket.status === "resolved" && (
-                    <span className="table-secondary cs-closed-meta">
-                      {CLOSED_BY_LABELS[ticket.closed_by] || "Penutup tidak tercatat"}
-                      <RatingBadge compact rating={ticket.rating} />
-                    </span>
-                  )}
-                </td>
-                <td>
-                  {ticket.claimed_by_name ? (
-                    <span className="cs-cell-truncate" title={ticket.claimed_by_name}>
-                      {ticket.claimed_by_name}
-                    </span>
+    <ul className="cs-inbox" aria-label="Daftar tiket pelanggan">
+      {tickets.map((ticket) => {
+        const customer = customerLabel(ticket);
+        const preview = ticket.latest_message || ticket.issue_summary || "Belum ada pesan";
+        const unread = ticket.status !== "resolved" && ticket.unread_count > 0;
+        return (
+          <li key={ticket.ticket_id}>
+            <button
+              type="button"
+              className="cs-thread"
+              data-unread={unread}
+              aria-haspopup="dialog"
+              onClick={() => onOpenChat(ticket)}
+            >
+              <span aria-hidden="true" className="cs-avatar">
+                {initials(customer)}
+              </span>
+              <span className="cs-thread-body">
+                <span className="cs-thread-heading">
+                  <strong title={ticket.customer_email || customer}>{customer}</strong>
+                  {unread ? (
+                    <span className="cs-unread-label">{formatNumber(ticket.unread_count)} belum dibaca</span>
                   ) : (
-                    <span className="cell-muted">Belum diklaim</span>
+                    ticket.status !== "resolved" &&
+                    ticket.customer_message_count > 0 && <span className="cs-read-label">✓ Dibaca</span>
                   )}
-                </td>
-                <td className="cell-muted">
-                  {ticket.updated_at ? (
-                    <time dateTime={ticket.updated_at}>{formatListTime(ticket.updated_at)}</time>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-                <td className="cs-table-action">
-                  <button
-                    aria-haspopup="dialog"
-                    aria-label={`Buka chat tiket ${ticket.ticket_code}`}
-                    className="row-action-link"
-                    onClick={() => onOpenChat(ticket)}
-                    type="button"
-                  >
-                    Buka chat
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                </span>
+                <span className="cs-thread-preview" title={preview}>
+                  {preview}
+                </span>
+                <span className="cs-thread-info">
+                  {ticket.ticket_code} · {formatNumber(ticket.message_count || 0)} pesan ·{" "}
+                  {ticket.claimed_by_name || "Belum diklaim"}
+                </span>
+              </span>
+              <span className="cs-thread-status">
+                <StatusPill status={ticket.status} />
+                {ticket.waiting_for && <span>{WAITING_LABELS[ticket.waiting_for]}</span>}
+                {ticket.status === "resolved" && (
+                  <span className="cs-closed-meta">
+                    {CLOSED_BY_LABELS[ticket.closed_by] || "Penutup tidak tercatat"}
+                    <RatingBadge compact rating={ticket.rating} />
+                  </span>
+                )}
+              </span>
+              <span className="cs-thread-end">
+                {ticket.updated_at && (
+                  <time dateTime={ticket.updated_at}>{formatListTime(ticket.updated_at)}</time>
+                )}
+                <span>Buka chat →</span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -285,8 +259,8 @@ function Message({ message }) {
   );
 }
 
-function Conversation({ ticketId, onChanged }) {
-  const { data, error, loading, reload, replace } = useTicket(ticketId);
+function Conversation({ ticketId, onChanged, archive, legacy, onClose }) {
+  const { data, error, loading, reload, replace } = useTicket(ticketId, archive && !legacy);
   const ticket = data?.ticket;
   const [draft, setDraft] = useState("");
   const [reasonForm, setReasonForm] = useState(null);
@@ -304,7 +278,7 @@ function Conversation({ ticketId, onChanged }) {
 
   useEffect(() => {
     const messageId = ticket?.last_customer_message_id;
-    if (!messageId) return undefined;
+    if (archive || !messageId) return undefined;
 
     function markVisibleMessages() {
       if (document.visibilityState !== "visible" || lastMarkedRef.current === messageId) return;
@@ -317,7 +291,7 @@ function Conversation({ ticketId, onChanged }) {
     markVisibleMessages();
     document.addEventListener("visibilitychange", markVisibleMessages);
     return () => document.removeEventListener("visibilitychange", markVisibleMessages);
-  }, [ticket, ticketId]);
+  }, [ticket, ticketId, archive]);
 
   const groups = useMemo(() => {
     const result = [];
@@ -335,6 +309,8 @@ function Conversation({ ticketId, onChanged }) {
     setActionError("");
     try {
       const response = await action();
+      if (response?.moved || (response?.ticket && (response.ticket.status === "resolved") !== archive))
+        onClose();
       if (response?.ticket) replace({ ticket: response.ticket });
       onChanged();
       return true;
@@ -357,7 +333,7 @@ function Conversation({ ticketId, onChanged }) {
     if (await run(() => sendReply(ticketId, text))) setDraft("");
   }
 
-  if (!ticket) {
+  if (!ticket || (ticket.status === "resolved") !== archive) {
     return (
       <div className="cs-chat-state">
         <DataState error={error} loading={loading} onRetry={reload} />
@@ -439,7 +415,7 @@ function Conversation({ ticketId, onChanged }) {
             <button
               className="cs-action"
               disabled={busy}
-              onClick={() => run(() => updateStatus(ticketId, "open"))}
+              onClick={() => run(() => (legacy ? updateStatus(ticketId, "open") : reopenTicket(ticketId)))}
               type="button"
             >
               Buka lagi
@@ -488,7 +464,7 @@ function Conversation({ ticketId, onChanged }) {
 
       {resolved ? (
         <p className="cs-resolved-note">
-          Tiket ini sudah selesai. Klik <b>Buka lagi</b> untuk membalas pelanggan.
+          Tiket ini sudah selesai. Klik <b>Buka lagi</b> untuk mengembalikannya ke antrean CS.
         </p>
       ) : showReasonForm ? (
         <form className="cs-composer cs-reason-form" onSubmit={submitReason}>
@@ -549,7 +525,7 @@ function Conversation({ ticketId, onChanged }) {
   );
 }
 
-function ChatDialog({ ticket, onClose, onChanged }) {
+function ChatDialog({ ticket, onClose, onChanged, archive, legacy }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -582,7 +558,14 @@ function ChatDialog({ ticket, onClose, onChanged }) {
             </button>
           </div>
           <div className="cs-chat">
-            <Conversation key={ticket.ticket_id} onChanged={onChanged} ticketId={ticket.ticket_id} />
+            <Conversation
+              legacy={legacy}
+              archive={archive}
+              onClose={onClose}
+              key={ticket.ticket_id}
+              onChanged={onChanged}
+              ticketId={ticket.ticket_id}
+            />
           </div>
         </div>
       )}
@@ -592,13 +575,16 @@ function ChatDialog({ ticket, onClose, onChanged }) {
 
 // ---------- Page ----------
 
-export default function CustomerServicePage({ onlyMyClaims = false }) {
-  const { data, error, loading, reload } = useTickets();
+export default function CustomerServicePage({ user, onlyMyClaims = false, archive = false }) {
+  const { data, error, loading, reload } = useTickets(
+    archive,
+    archive && user.jabatan.akses_menu.includes("cs"),
+  );
   const tickets = useMemo(() => {
-    const allTickets = data?.tickets || [];
+    const allTickets = (data?.tickets || []).filter((ticket) => (ticket.status === "resolved") === archive);
     return onlyMyClaims ? allTickets.filter((ticket) => ticket.claimed_by_me === true) : allTickets;
-  }, [data, onlyMyClaims]);
-  const [tab, setTab] = useState("active");
+  }, [data, onlyMyClaims, archive]);
+  const [tab, setTab] = useState("all");
   const [query, setQuery] = useState("");
   const [selectedTicket, setSelectedTicket] = useState(null);
 
@@ -623,18 +609,24 @@ export default function CustomerServicePage({ onlyMyClaims = false }) {
     : "belum ada penilaian";
 
   const tabs = [
-    { id: "active", label: "Aktif", count: counts.active },
+    { id: "all", label: "Aktif", count: counts.active },
+    ...(tickets.some((ticket) => ticket.unread_count != null)
+      ? [
+          {
+            id: "unread",
+            label: "Belum dibaca",
+            count: tickets.filter((ticket) => ticket.unread_count > 0).length,
+          },
+        ]
+      : []),
     { id: "waiting_cs", label: WAITING_LABELS.cs, count: counts.waitingCs },
     { id: "waiting_customer", label: WAITING_LABELS.customer, count: counts.waitingCustomer },
-    { id: "resolved", label: "Selesai", count: counts.resolved },
-    { id: "all", label: "Semua", count: tickets.length },
   ];
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return tickets.filter((ticket) => {
-      if (tab === "active" && ticket.status === "resolved") return false;
-      if (tab === "resolved" && ticket.status !== "resolved") return false;
+      if (tab === "unread" && !(ticket.unread_count > 0)) return false;
       if (tab === "waiting_cs" && ticket.waiting_for !== "cs") return false;
       if (tab === "waiting_customer" && ticket.waiting_for !== "customer") return false;
       if (!needle) return true;
@@ -660,12 +652,7 @@ export default function CustomerServicePage({ onlyMyClaims = false }) {
     <section aria-labelledby="cs-title" className="page-content list-page cs-page">
       <header className="list-page-header">
         <div>
-          <h1 id="cs-title">{onlyMyClaims ? "Tiket Saya" : "Monitoring"}</h1>
-          <p className="algo-page-description">
-            {onlyMyClaims
-              ? "Tiket yang Anda klaim."
-              : "Pantau status dan penanggung jawab tiket Customer Service."}
-          </p>
+          <h1 id="cs-title">{archive ? "Tiket Selesai" : onlyMyClaims ? "Tiket Saya" : "Monitoring"}</h1>
         </div>
       </header>
 
@@ -673,36 +660,51 @@ export default function CustomerServicePage({ onlyMyClaims = false }) {
 
       {data && (
         <>
-          <div className="metric-grid summary-grid algo-metrics cs-metrics">
-            <MetricCard
-              icon="chat"
-              label={WAITING_LABELS.cs}
-              size="large"
-              value={formatNumber(counts.waitingCs)}
-            />
-            <MetricCard
-              icon="progress"
-              label={WAITING_LABELS.customer}
-              size="large"
-              value={formatNumber(counts.waitingCustomer)}
-            />
-            <MetricCard
-              icon="check"
-              label="Selesai"
-              note={resolvedNote}
-              size="large"
-              value={formatNumber(counts.resolved)}
-            />
-            <MetricCard
-              icon="inbox"
-              label="Tiket hari ini"
-              note={`dari ${formatNumber(tickets.length)} tiket`}
-              size="large"
-              value={formatNumber(todayTickets)}
-            />
+          <div className="metric-grid summary-grid algo-metrics cs-metrics cs-ticket-metrics">
+            {archive ? (
+              <>
+                {" "}
+                <MetricCard
+                  icon="check"
+                  label="Selesai"
+                  note={resolvedNote}
+                  size="large"
+                  value={formatNumber(counts.resolved)}
+                />
+                <MetricCard icon="check" label="Terbantu" size="large" value={formatNumber(counts.helpful)} />
+                <MetricCard
+                  icon="chat"
+                  label="Tidak terbantu"
+                  size="large"
+                  value={formatNumber(counts.unhelpful)}
+                />
+              </>
+            ) : (
+              <>
+                <MetricCard
+                  icon="chat"
+                  label={WAITING_LABELS.cs}
+                  size="large"
+                  value={formatNumber(counts.waitingCs)}
+                />
+                <MetricCard
+                  icon="progress"
+                  label={WAITING_LABELS.customer}
+                  size="large"
+                  value={formatNumber(counts.waitingCustomer)}
+                />
+                <MetricCard
+                  icon="inbox"
+                  label="Tiket hari ini"
+                  note={`dari ${formatNumber(tickets.length)} tiket`}
+                  size="large"
+                  value={formatNumber(todayTickets)}
+                />
+              </>
+            )}{" "}
           </div>
 
-          <div className="list-section list-section--card cs-panel">
+          <div className="list-section list-section--card cs-panel cs-inbox-panel">
             <div className="cs-table-filters">
               <label className="cs-search">
                 <SearchIcon />
@@ -714,13 +716,19 @@ export default function CustomerServicePage({ onlyMyClaims = false }) {
                   value={query}
                 />
               </label>
-              <StatusTabs label="Status tiket" onChange={setTab} tabs={tabs} value={tab} />
+              {!archive && <StatusTabs label="Status tiket" onChange={setTab} tabs={tabs} value={tab} />}
             </div>
-            <TicketTable emptyMessage={emptyMessage} onOpenChat={setSelectedTicket} tickets={visible} />
+            <TicketInbox emptyMessage={emptyMessage} onOpenChat={setSelectedTicket} tickets={visible} />
           </div>
         </>
       )}
-      <ChatDialog onChanged={reload} onClose={() => setSelectedTicket(null)} ticket={selectedTicket} />
+      <ChatDialog
+        legacy={data?.legacy}
+        archive={archive}
+        onChanged={reload}
+        onClose={() => setSelectedTicket(null)}
+        ticket={selectedTicket}
+      />
     </section>
   );
 }

@@ -579,8 +579,7 @@ export default function MasterDataPage({ entityKey }) {
     <section aria-labelledby="it-title" className="page-content list-page cs-page faq-page it-page">
       <header className="list-page-header">
         <div>
-          <h1 id="it-title">{meta?.label || "Data master"}</h1>
-          {meta?.description && <p className="algo-page-description">{meta.description}</p>}
+          <h1 id="it-title">{entityKey === "karyawan" ? "Master Karyawan" : meta?.label || "Data master"}</h1>
         </div>
         {meta?.can_create && (
           <button
